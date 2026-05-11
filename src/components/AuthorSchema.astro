@@ -1,0 +1,212 @@
+---
+/**
+ * Author Schema Component
+ * Implements Person schema for individual author credibility (E-E-A-T signals)
+ * Google 2026+ prioritizes individual author expertise
+ *
+ * @reference https://schema.org/Person
+ */
+
+export interface AuthorProps {
+  name: string;
+  slug: string;
+  bio?: string;
+  image?: string;
+  email?: string;
+  twitterHandle?: string;
+  linkedinUrl?: string;
+  expertise?: string[];
+  articlesCount?: number;
+}
+
+export interface Props {
+  author: AuthorProps;
+  isMainSchema?: boolean;
+}
+
+const { author, isMainSchema = true } = Astro.props;
+const baseUrl = "https://www.solidtrader.biz";
+
+// Generate author schema
+const authorSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: author.name,
+  url: `${baseUrl}/author/${author.slug}`,
+  ...(author.image && {
+    image: {
+      "@type": "ImageObject",
+      url: author.image,
+      width: 400,
+      height: 400,
+    },
+  }),
+  ...(author.bio && { description: author.bio }),
+  ...(author.email && { email: author.email }),
+  jobTitle: "Financial Analyst & Crypto Expert",
+  worksFor: {
+    "@type": "Organization",
+    name: "SolidTrader",
+    url: baseUrl,
+  },
+  ...(author.expertise && {
+    knowsAbout: author.expertise,
+  }),
+  sameAs: [
+    ...(author.twitterHandle
+      ? [`https://twitter.com/${author.twitterHandle.replace("@", "")}`]
+      : []),
+    ...(author.linkedinUrl ? [author.linkedinUrl] : []),
+  ].filter(Boolean),
+};
+
+// Add publication count if available
+if (author.articlesCount) {
+  (authorSchema as any).publishedWorks = {
+    "@type": "Collection",
+    name: `Articles by ${author.name}`,
+    numberOfItems: author.articlesCount,
+    url: `${baseUrl}/author/${author.slug}`,
+  };
+}
+---
+
+{
+  isMainSchema && (
+    <script type="application/ld+json" set:html={JSON.stringify(authorSchema)} />
+  )
+}
+
+<!-- Author Profile Card with structured data -->
+<div
+  class="author-profile-card bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6 mb-8"
+  itemscope
+  itemtype="https://schema.org/Person"
+>
+  <div class="flex items-start gap-4">
+    <!-- Author Image -->
+    {
+      author.image && (
+        <img
+          src={author.image}
+          alt={author.name}
+          itemprop="image"
+          class="w-20 h-20 rounded-full object-cover ring-2 ring-blue-200 flex-shrink-0"
+          width="80"
+          height="80"
+          loading="lazy"
+          decoding="async"
+        />
+      )
+    }
+
+    <div class="flex-1">
+      <!-- Author Name & Title -->
+      <h3 class="text-xl font-bold text-gray-900 mb-1">
+        <a href={`/author/${author.slug}`} itemprop="url">
+          <span itemprop="name">{author.name}</span>
+        </a>
+      </h3>
+      <p
+        class="text-sm text-gray-600 font-medium mb-2"
+        itemprop="jobTitle"
+      >
+        Financial Analyst & Crypto Expert
+      </p>
+
+      <!-- Bio -->
+      {
+        author.bio && (
+          <p class="text-sm text-gray-700 mb-3" itemprop="description">
+            {author.bio}
+          </p>
+        )
+      }
+
+      <!-- Expertise Tags -->
+      {
+        author.expertise && author.expertise.length > 0 && (
+          <div class="flex flex-wrap gap-2 mb-3">
+            {author.expertise.slice(0, 5).map((skill) => (
+              <span
+                class="category-tag px-2.5 py-1 bg-white border border-blue-300 text-blue-700 text-xs font-semibold rounded"
+                itemprop="knowsAbout"
+              >
+                {skill}
+              </span>
+            ))}
+          </div>
+        )
+      }
+
+      <!-- Social Links -->
+      <div class="flex items-center gap-3 text-sm">
+        {
+          author.email && (
+            <a
+              href={`mailto:${author.email}`}
+              itemprop="email"
+              class="text-blue-600 hover:text-blue-700 font-medium"
+              title={`Email ${author.name}`}
+            >
+              ✉ Email
+            </a>
+          )
+        }
+        {
+          author.twitterHandle && (
+            <a
+              href={`https://twitter.com/${author.twitterHandle.replace("@", "")}`}
+              itemprop="sameAs"
+              class="text-blue-600 hover:text-blue-700 font-medium"
+              rel="external noopener"
+              target="_blank"
+              title={`${author.name} on Twitter`}
+            >
+              𝕏 Twitter
+            </a>
+          )
+        }
+        {
+          author.linkedinUrl && (
+            <a
+              href={author.linkedinUrl}
+              itemprop="sameAs"
+              class="text-blue-600 hover:text-blue-700 font-medium"
+              rel="external noopener"
+              target="_blank"
+              title={`${author.name} on LinkedIn`}
+            >
+              💼 LinkedIn
+            </a>
+          )
+        }
+        {
+          author.articlesCount && (
+            <span class="text-gray-600">
+              • <strong>{author.articlesCount}</strong> articles
+            </span>
+          )
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Meta information -->
+  <meta itemprop="workPlace" content="SolidTrader" />
+</div>
+
+<style>
+  .author-profile-card {
+    transition: all 0.3s ease;
+  }
+
+  .author-profile-card:hover {
+    box-shadow: 0 4px 12px rgba(27, 72, 234, 0.15);
+  }
+
+  .category-tag {
+    display: inline-block;
+    white-space: nowrap;
+  }
+</style>

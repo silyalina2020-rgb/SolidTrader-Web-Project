@@ -1,0 +1,208 @@
+---
+export const prerender = false;
+import BaseLayout from '../layouts/BaseLayout.astro';
+const updated = 'April 2026';
+---
+
+<BaseLayout
+  title="Terms of Service — SolidTrader"
+  description="Read SolidTrader's Terms of Service. All content is for informational and educational purposes only and does not constitute financial advice."
+  slug="terms"
+>
+
+  <!-- Header -->
+  <section class="bg-[#0d1117] text-white">
+    <div class="max-w-[1192px] mx-auto px-6 py-12 md:py-16">
+      <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#1a8917] font-sans mb-3">Legal</p>
+      <h1 class="font-serif text-4xl md:text-5xl font-bold text-white leading-tight mb-4">Terms of Service</h1>
+      <p class="font-sans text-[#8b949e] text-base max-w-xl leading-relaxed">
+        Please read these terms carefully before using SolidTrader. By accessing the site, you agree to be bound by these conditions.
+      </p>
+      <p class="font-sans text-[13px] text-[#64748b] mt-4">Last updated: {updated} &nbsp;·&nbsp; Applies to solidtrader.biz</p>
+    </div>
+  </section>
+
+  <!-- Financial disclaimer banner -->
+  <div class="bg-[#fffbeb] border-b border-[#fde68a]">
+    <div class="max-w-[1192px] mx-auto px-6 py-3 flex items-start gap-3">
+      <svg class="w-4 h-4 text-[#b45309] flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+      </svg>
+      <p class="font-sans text-[13px] text-[#92400e] leading-relaxed">
+        <strong>Financial Disclaimer:</strong> All content published on SolidTrader is for informational and educational purposes only. Nothing on this site constitutes financial, investment, legal, or tax advice. Always conduct your own research and consult a qualified professional before making any financial decisions.
+      </p>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <section class="bg-[#faf9f7]">
+    <div class="max-w-[1192px] mx-auto px-6 py-12 md:py-16">
+      <div class="flex flex-col lg:flex-row gap-12 lg:gap-16 items-start">
+
+        <!-- Table of contents -->
+        <aside class="w-full lg:w-[220px] flex-shrink-0 lg:sticky lg:top-20">
+          <p class="font-sans text-[11px] font-bold uppercase tracking-widest text-[#6b6b6b] mb-4">Contents</p>
+          <nav class="space-y-2">
+            {[
+              ['#acceptance',   '1. Acceptance of Terms'],
+              ['#use',          '2. Permitted Use'],
+              ['#disclaimer',   '3. Financial Disclaimer'],
+              ['#ip',           '4. Intellectual Property'],
+              ['#accuracy',     '5. Accuracy of Content'],
+              ['#links',        '6. Third-Party Links'],
+              ['#liability',    '7. Limitation of Liability'],
+              ['#indemnity',    '8. Indemnification'],
+              ['#governing',    '9. Governing Law'],
+              ['#changes',      '10. Changes to Terms'],
+              ['#contact',      '11. Contact Us'],
+            ].map(([href, label]) => (
+              <a href={href} class="block font-sans text-[13px] text-[#6b6b6b] hover:text-[#1a8917] transition-colors">{label}</a>
+            ))}
+          </nav>
+        </aside>
+
+        <!-- Content -->
+        <article class="flex-1 min-w-0 space-y-10 font-sans text-[15px] text-[#3d3d3d] leading-[1.8]">
+
+          <div id="acceptance" class="scroll-mt-24">
+            <h2 class="font-serif text-2xl font-bold text-[#0d1117] mb-4">1. Acceptance of Terms</h2>
+            <p>By accessing, browsing, or using the SolidTrader website ("Site"), you acknowledge that you have read, understood, and agree to be bound by these Terms of Service ("Terms"), our <a href="/privacy-policy" class="text-[#1a8917] font-medium hover:underline">Privacy Policy</a>, and any additional terms applicable to specific features of the Site.</p>
+            <p class="mt-3">If you do not agree to these Terms in their entirety, you must immediately discontinue use of the Site. We reserve the right to modify these Terms at any time; your continued use of the Site after changes are posted constitutes acceptance of the updated Terms.</p>
+          </div>
+
+          <hr class="border-[#e5e5e5]" />
+
+          <div id="use" class="scroll-mt-24">
+            <h2 class="font-serif text-2xl font-bold text-[#0d1117] mb-4">2. Permitted Use</h2>
+            <p>You may access and use SolidTrader for personal, non-commercial informational purposes only. You agree not to:</p>
+            <ul class="mt-4 space-y-2 pl-4">
+              {[
+                'Copy, reproduce, or distribute any content without prior written permission.',
+                'Use automated systems (bots, scrapers, crawlers) to extract content at scale.',
+                'Attempt to gain unauthorised access to any part of the Site or its infrastructure.',
+                'Use the Site in any manner that violates applicable local, national, or international law.',
+                'Post or transmit any harmful, offensive, or misleading content via our contact or comment systems.',
+              ].map(item => (
+                <li class="flex items-start gap-3">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#1a8917] mt-2.5 flex-shrink-0"></span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <hr class="border-[#e5e5e5]" />
+
+          <div id="disclaimer" class="scroll-mt-24">
+            <h2 class="font-serif text-2xl font-bold text-[#0d1117] mb-4">3. Financial Disclaimer</h2>
+            <div class="bg-[#fffbeb] border border-[#fde68a] rounded-xl p-5 mb-5">
+              <p class="font-sans text-[14px] text-[#92400e] leading-relaxed">
+                <strong>Important:</strong> The content published on SolidTrader — including articles, analyses, airdrop alerts, trading strategies, and market commentary — is provided strictly for <strong>informational and educational purposes only</strong>. It does not constitute financial, investment, legal, or tax advice of any kind.
+              </p>
+            </div>
+            <p>Cryptocurrency and financial markets are inherently volatile and carry substantial risk of loss. Past performance is not indicative of future results. You acknowledge that:</p>
+            <ul class="mt-4 space-y-2 pl-4">
+              {[
+                'Any investment or trading decision you make is solely your own responsibility.',
+                'SolidTrader and its contributors are not registered financial advisors, brokers, or investment managers.',
+                'You should always conduct independent research (DYOR) and consult a qualified financial professional before acting on any information found on this Site.',
+                'Participating in crypto airdrops, DeFi protocols, or speculative assets carries risk of total loss.',
+              ].map(item => (
+                <li class="flex items-start gap-3">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#b45309] mt-2.5 flex-shrink-0"></span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <hr class="border-[#e5e5e5]" />
+
+          <div id="ip" class="scroll-mt-24">
+            <h2 class="font-serif text-2xl font-bold text-[#0d1117] mb-4">4. Intellectual Property</h2>
+            <p>All content on SolidTrader — including but not limited to articles, graphics, logos, page layouts, and code — is the property of SolidTrader or its content contributors and is protected by applicable copyright, trademark, and intellectual property laws.</p>
+            <p class="mt-3">You may share brief excerpts of our content with proper attribution and a link back to the original article. Republishing full articles or systematic scraping is strictly prohibited without prior written consent.</p>
+          </div>
+
+          <hr class="border-[#e5e5e5]" />
+
+          <div id="accuracy" class="scroll-mt-24">
+            <h2 class="font-serif text-2xl font-bold text-[#0d1117] mb-4">5. Accuracy of Content</h2>
+            <p>We strive to publish accurate and timely information; however, the crypto and financial markets move rapidly. SolidTrader makes no representations or warranties — express or implied — about the completeness, accuracy, reliability, or suitability of any content on the Site for any purpose.</p>
+            <p class="mt-3">Content is subject to change without notice. We reserve the right to correct, update, or remove any content at our sole discretion.</p>
+          </div>
+
+          <hr class="border-[#e5e5e5]" />
+
+          <div id="links" class="scroll-mt-24">
+            <h2 class="font-serif text-2xl font-bold text-[#0d1117] mb-4">6. Third-Party Links</h2>
+            <p>The Site may contain links to third-party websites, exchanges, projects, or resources for your convenience. These links do not constitute an endorsement of those sites or their content. SolidTrader has no control over, and assumes no responsibility for, the content, privacy policies, or practices of any third-party sites.</p>
+            <p class="mt-3">You acknowledge and agree that SolidTrader shall not be responsible or liable, directly or indirectly, for any damage or loss caused by or in connection with the use of any third-party content or services.</p>
+          </div>
+
+          <hr class="border-[#e5e5e5]" />
+
+          <div id="liability" class="scroll-mt-24">
+            <h2 class="font-serif text-2xl font-bold text-[#0d1117] mb-4">7. Limitation of Liability</h2>
+            <p>To the fullest extent permitted by applicable law, SolidTrader, its founder, contributors, and affiliates shall not be liable for any direct, indirect, incidental, consequential, or punitive damages arising from:</p>
+            <ul class="mt-4 space-y-2 pl-4">
+              {[
+                'Your use of, or inability to use, the Site or its content.',
+                'Any financial loss resulting from reliance on information published on the Site.',
+                'Unauthorised access to or alteration of your data.',
+                'Any other matter relating to the Site or these Terms.',
+              ].map(item => (
+                <li class="flex items-start gap-3">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#6b6b6b] mt-2.5 flex-shrink-0"></span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <hr class="border-[#e5e5e5]" />
+
+          <div id="indemnity" class="scroll-mt-24">
+            <h2 class="font-serif text-2xl font-bold text-[#0d1117] mb-4">8. Indemnification</h2>
+            <p>You agree to indemnify, defend, and hold harmless SolidTrader and its contributors from and against any claims, damages, obligations, losses, liabilities, costs, or debt arising from your use of the Site or your violation of these Terms.</p>
+          </div>
+
+          <hr class="border-[#e5e5e5]" />
+
+          <div id="governing" class="scroll-mt-24">
+            <h2 class="font-serif text-2xl font-bold text-[#0d1117] mb-4">9. Governing Law</h2>
+            <p>These Terms shall be governed by and construed in accordance with the laws of the United States, without regard to its conflict of law provisions. Any disputes arising under or in connection with these Terms shall be subject to the exclusive jurisdiction of the competent courts of the United States.</p>
+          </div>
+
+          <hr class="border-[#e5e5e5]" />
+
+          <div id="changes" class="scroll-mt-24">
+            <h2 class="font-serif text-2xl font-bold text-[#0d1117] mb-4">10. Changes to Terms</h2>
+            <p>We reserve the right to modify these Terms at any time. Changes are effective immediately upon posting to the Site. We will update the "Last updated" date at the top of this page when changes are made. Your continued use of SolidTrader following any changes constitutes your acceptance of the updated Terms.</p>
+          </div>
+
+          <hr class="border-[#e5e5e5]" />
+
+          <div id="contact" class="scroll-mt-24">
+            <h2 class="font-serif text-2xl font-bold text-[#0d1117] mb-4">11. Contact Us</h2>
+            <p>If you have any questions about these Terms of Service, or if you wish to request permissions not covered here, please get in touch:</p>
+            <div class="mt-5 flex flex-col sm:flex-row gap-4">
+              <a href="/contact" class="inline-flex items-center gap-2 bg-[#0d1117] text-white font-sans text-[13px] font-semibold px-6 py-3 rounded-lg hover:bg-[#1a8917] transition-colors">
+                Contact Form →
+              </a>
+              <a href="mailto:solidtrader0biz@gmail.com" class="inline-flex items-center gap-2 border border-[#e5e5e5] text-[#6b6b6b] font-sans text-[13px] px-6 py-3 rounded-lg hover:border-[#242424] hover:text-[#242424] transition-colors">
+                solidtrader0biz@gmail.com
+              </a>
+            </div>
+            <p class="mt-5 text-[13px] text-[#6b6b6b]">
+              Learn more about the person behind SolidTrader:
+              <a href="/about" class="text-[#1a8917] font-medium hover:underline ml-1">Visit our About page →</a>
+            </p>
+          </div>
+
+        </article>
+      </div>
+    </div>
+  </section>
+
+</BaseLayout>

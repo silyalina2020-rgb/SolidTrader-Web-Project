@@ -1,0 +1,36 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TopicBar from '../../components/TopicBar.astro';
+import ArticleFeed from '../../components/ArticleFeed.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import { getArticles, SLUG_CATEGORY_MAP, toSlug } from '../../data/articles';
+
+const { slug } = Astro.params;
+const allArticles = await getArticles();
+
+const activeCategory = SLUG_CATEGORY_MAP[slug ?? '']
+  ?? allArticles.find(a => toSlug(a.category ?? '') === slug)?.category
+  ?? 'General';
+
+const filteredArticles = allArticles.filter(a => toSlug(a.category ?? '') === slug);
+
+if (filteredArticles.length === 0 && slug !== 'for-you') {
+  // Gracefully handle empty categories by either showing empty feed or redirecting
+  // For now let's just allow it but maybe the user wants a 404
+}
+---
+<BaseLayout 
+  title={`${activeCategory} News & Insights | SolidTrader`}
+  description={`Stay updated with the latest ${activeCategory} news, expert analysis, and market trends on SolidTrader.`}
+  slug={`category/${slug}`}
+>
+  <TopicBar />
+  <main id="main-content" class="max-w-[1192px] mx-auto px-6 py-10">
+    <div class="flex gap-8 items-start">
+      <ArticleFeed articles={filteredArticles} />
+      <Sidebar articles={allArticles} />
+    </div>
+  </main>
+</BaseLayout>

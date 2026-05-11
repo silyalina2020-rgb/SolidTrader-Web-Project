@@ -1,0 +1,93 @@
+---
+/**
+ * Breadcrumb Navigation Component with Schema
+ * Implements BreadcrumbList schema for Google Knowledge Panel integration
+ * Improves both UX and SEO
+ */
+
+import { generateBreadcrumbSchema } from "../lib/seo";
+
+export interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
+
+export interface Props {
+  breadcrumbs: BreadcrumbItem[];
+  showSchema?: boolean;
+  className?: string;
+}
+
+const { breadcrumbs, showSchema = true, className = "" } = Astro.props;
+
+// Generate breadcrumb schema if needed
+const breadcrumbSchema = showSchema
+  ? generateBreadcrumbSchema(breadcrumbs)
+  : null;
+---
+
+{breadcrumbSchema && <script type="application/ld+json" set:html={breadcrumbSchema} />}
+
+<nav
+  class={`breadcrumb-nav ${className}`}
+  aria-label="Breadcrumb navigation"
+  itemscope
+  itemtype="https://schema.org/BreadcrumbList"
+>
+  <ol class="flex flex-wrap items-center gap-2 text-sm">
+    {
+      breadcrumbs.map((item, index) => (
+        <li
+          class="flex items-center gap-2"
+          itemprop="itemListElement"
+          itemscope
+          itemtype="https://schema.org/ListItem"
+        >
+          {index > 0 && (
+            <span class="text-gray-400" aria-hidden="true">
+              /
+            </span>
+          )}
+          {index === breadcrumbs.length - 1 ? (
+            // Last item - not a link
+            <>
+              <span
+                class="text-gray-700 font-medium"
+                itemprop="name"
+              >
+                {item.name}
+              </span>
+              <meta itemprop="position" content={String(index + 1)} />
+            </>
+          ) : (
+            // Regular breadcrumb item - link
+            <>
+              <a
+                href={item.url}
+                class="text-blue-600 hover:text-blue-700 hover:underline transition-colors"
+                itemprop="item"
+              >
+                <span itemprop="name">{item.name}</span>
+              </a>
+              <meta itemprop="position" content={String(index + 1)} />
+            </>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .breadcrumb-nav ol {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .breadcrumb-nav li:last-child span {
+    color: #374151; /* gray-700 */
+  }
+</style>

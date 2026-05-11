@@ -1,0 +1,79 @@
+---
+// src/components/ArticleCard.astro
+import type { Article } from '../data/articles';
+
+interface Props {
+  article: Article;
+}
+const { article } = Astro.props;
+
+const formattedDate = new Date(article.created_at).toLocaleDateString('en-US', {
+  month: 'short', day: 'numeric'
+});
+---
+<article class="border-b border-[#e5e5e5] pb-8 mb-8">
+  <div class="flex items-center gap-1 mb-3">
+    <div class="w-6 h-6 rounded-full bg-[#1a8917] text-white flex items-center justify-center text-xs font-bold">
+      {article.authorInitial}
+    </div>
+    <span class="text-sm font-sans font-medium text-[#242424] ml-1">{article.author}</span>
+    {article.category && (
+      <>
+        <span class="text-xs text-[#6b6b6b] mx-1">in</span>
+        <a href={`/tag/${article.category.toLowerCase()}`} class="text-xs text-[#6b6b6b] font-medium hover:text-[#242424]">
+          {article.category}
+        </a>
+      </>
+    )}
+  </div>
+
+  <div class="flex items-start justify-between gap-4 sm:gap-8">
+    <div class="flex-1 min-w-0">
+      <a href={`/${article.slug}`}>
+        <h3 class="font-serif font-bold text-xl text-[#242424] leading-snug mb-2 line-clamp-2 hover:text-[#1a8917] transition-colors">
+          {article.title}
+        </h3>
+      </a>
+      <p class="font-sans text-sm text-[#6b6b6b] leading-relaxed line-clamp-2">
+        {article.description}
+      </p>
+    </div>
+    
+    {article.image_url && (
+      <div class="flex-shrink-0">
+        <a href={`/${article.slug}`}>
+          <figure>
+            <img 
+              src={article.image_url}
+              alt={`Cover image for article: ${article.title}`}
+              width="112" height="112"
+              class="w-[80px] h-[80px] sm:w-[112px] sm:h-[112px] object-cover rounded-sm"
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+        </a>
+      </div>
+    )}
+  </div>
+
+  <div class="flex items-center justify-between mt-4">
+    <div>
+      <time datetime={article.created_at} class="text-xs text-[#b3b3b3] font-sans">
+        {formattedDate} · {article.readTime} min read
+      </time>
+    </div>
+    <div class="flex items-center gap-1">
+      <button type="button" aria-label="Bookmark article" class="touch-target text-[#6b6b6b] hover:text-[#242424]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+        </svg>
+      </button>
+      <button type="button" aria-label="More options" class="touch-target text-[#6b6b6b] hover:text-[#242424]">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 14a2 2 0 100-4 2 2 0 000 4zm-7 0a2 2 0 100-4 2 2 0 000 4zm14 0a2 2 0 100-4 2 2 0 000 4z" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,282 @@
+---
+export const prerender = false;
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const PORTRAIT  = 'https://bvkjibkeaxhsoqpmwehx.supabase.co/storage/v1/object/public/IMAGES/Malik%20Flow%20nassir.png';
+const CASUAL    = 'https://bvkjibkeaxhsoqpmwehx.supabase.co/storage/v1/object/public/IMAGES/Malik%20Flow%20nassir%282%29.png';
+
+const cryptoEvents = [
+  { name: 'Token2049 Dubai',           year: '2026', location: 'Dubai, UAE',      role: 'Speaker — DeFi & Airdrop Hunting', flag: '🇦🇪' },
+  { name: 'Crypto Expo Dubai',         year: '2026', location: 'Dubai, UAE',      role: 'Panelist — On-Chain Trading Strategies', flag: '🇦🇪' },
+  { name: 'Blockchain Life',           year: '2026', location: 'Dubai, UAE',      role: 'Guest Speaker — Market Cycles', flag: '🇦🇪' },
+  { name: 'Crypto Exchange Summit',    year: '2026', location: 'Dubai, UAE',      role: 'Speaker — Exchange Strategy & Liquidity', flag: '🇦🇪' },
+  { name: 'Consensus',                 year: '2026', location: 'Miami, USA',      role: 'Speaker — Altcoin & Airdrop Intelligence', flag: '🇺🇸' },
+  { name: 'RSAC Conference',           year: '2026', location: 'San Francisco',   role: 'Speaker — Crypto Security & Web3', flag: '🇺🇸' },
+  { name: 'European Blockchain Week',  year: '2025', location: 'Europe',          role: 'Workshop Leader — Trading Signals', flag: '🇪🇺' },
+  { name: 'Krypto Tour Lyon',          year: '2025', location: 'Lyon, France',    role: 'Featured Speaker — Retail Crypto Adoption', flag: '🇫🇷' },
+];
+
+const contentEvents = [
+  { name: 'FinCon',                    year: '2025', location: 'USA',             role: 'Speaker — Finance Blogging & SEO at Scale', flag: '🇺🇸' },
+  { name: 'Affiliate Summit West',     year: '2026', location: 'Las Vegas, USA',  role: 'Panelist — Affiliate Content in Crypto', flag: '🇺🇸' },
+  { name: 'Affiliate Summit East',     year: '2025', location: 'New York, USA',   role: 'Attendee & Networking — Content Monetisation', flag: '🇺🇸' },
+  { name: 'Paris Retail Week',         year: '2025', location: 'Paris, France',   role: 'Speaker — Digital Content Strategy', flag: '🇫🇷' },
+];
+---
+
+<BaseLayout
+  title="About Malik Flow Nassir — Expert Crypto Trader & Speaker"
+  description="Meet Malik Flow Nassir — expert trader, conference speaker, and founder of SolidTrader. 10+ years navigating global crypto markets, speaking at Token2049, Consensus, and more."
+  slug="about"
+>
+
+  <!-- ─── HERO ─────────────────────────────────────────────────────────────── -->
+  <section class="bg-[#0d1117] text-white">
+    <div class="max-w-[1192px] mx-auto px-6 py-16 md:py-24 flex flex-col md:flex-row items-center gap-12 md:gap-16">
+
+      <!-- Portrait -->
+      <div class="flex-shrink-0 relative">
+        <div class="w-56 h-56 md:w-72 md:h-72 rounded-2xl overflow-hidden ring-4 ring-[#1a8917]/40 shadow-2xl">
+          <img
+            src={PORTRAIT}
+            alt="Malik Flow Nassir — Expert Crypto Trader and Conference Speaker"
+            class="w-full h-full object-cover object-top"
+            width="288" height="288"
+            fetchpriority="high"
+          />
+        </div>
+        <!-- Verified badge -->
+        <div class="absolute -bottom-3 -right-3 bg-[#1a8917] text-white text-[11px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full shadow-lg">
+          ✓ Verified Expert
+        </div>
+      </div>
+
+      <!-- Text -->
+      <div class="flex-1 text-center md:text-left">
+        <p class="text-[#1a8917] text-xs font-bold uppercase tracking-[0.2em] font-sans mb-3">
+          Founder · SolidTrader
+        </p>
+        <h1 class="font-serif text-4xl md:text-5xl font-bold text-white leading-tight mb-4">
+          Malik Flow Nassir:<br class="hidden md:block" />
+          <span class="text-[#1a8917]">Your Guide to Strategic Trading</span><br class="hidden md:block" />
+          and Global Crypto Insights
+        </h1>
+        <p class="font-sans text-[#94a3b8] text-lg leading-relaxed mb-8 max-w-xl">
+          Expert Trader · Conference Speaker · Author · Content Creator<br />
+          <span class="text-[#64748b] text-sm">📍 Based in the USA &nbsp;·&nbsp; 39 years old &nbsp;·&nbsp; 10+ years in the markets</span>
+        </p>
+
+        <!-- Quick stats -->
+        <div class="flex flex-wrap justify-center md:justify-start gap-6">
+          {[
+            { value: '10+',    label: 'Years Trading' },
+            { value: '12k+',   label: 'Community Members' },
+            { value: '12',     label: 'Global Events' },
+            { value: '3',      label: 'Continents' },
+          ].map(s => (
+            <div class="text-center md:text-left">
+              <p class="text-2xl font-bold font-serif text-white">{s.value}</p>
+              <p class="text-[11px] font-sans text-[#64748b] uppercase tracking-wider">{s.label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ─── BIOGRAPHY ─────────────────────────────────────────────────────────── -->
+  <section class="bg-white border-b border-[#e5e5e5]">
+    <div class="max-w-[1192px] mx-auto px-6 py-14 md:py-20">
+      <div class="max-w-[720px] mx-auto">
+
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#1a8917] font-sans mb-6">
+          Biography &amp; Expertise
+        </p>
+        <h2 class="font-serif text-3xl md:text-4xl font-bold text-[#0d1117] leading-tight mb-8">
+          Born into the grind. Forged by the markets.
+        </h2>
+
+        <div class="font-sans text-[17px] text-[#3d3d3d] leading-[1.85] space-y-5">
+          <p>
+            I am <strong class="text-[#0d1117]">Malik Flow Nassir</strong> — a 39-year-old trader, writer, and crypto strategist who has spent over a decade navigating the unforgiving reality of financial markets. From the trading floors of Southeast Asia to the conference stages of Dubai and Miami, I have lived every cycle this industry has thrown at us: bull runs, crashes, regulatory shocks, and the quiet moments in between where real fortunes are built.
+          </p>
+          <p>
+            I founded <strong class="text-[#0d1117]">SolidTrader</strong> because I was tired of reading crypto content written by people who had never actually traded. Everything you find on this site — every strategy breakdown, every airdrop alert, every market call — comes from boots-on-the-ground experience, not recycled news or paid promotions.
+          </p>
+          <p>
+            My edge is a blend of technical analysis, on-chain research, and a global network built over years of attending and speaking at the world's most important crypto and finance events. When I write about an opportunity, I have usually already been in the room where it was first discussed.
+          </p>
+          <p>
+            I specialise in <strong class="text-[#0d1117]">free crypto airdrops, altcoin strategies, DeFi mechanics, and Forex market structure</strong>. My goal is simple: to give the SolidTrader community the same quality of insight that institutional players pay thousands for — completely free.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── ON THE GLOBAL STAGE ───────────────────────────────────────────────── -->
+  <section class="bg-[#faf9f7] border-b border-[#e5e5e5]">
+    <div class="max-w-[1192px] mx-auto px-6 py-14 md:py-20">
+
+      <div class="max-w-[720px] mb-12">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#1a8917] font-sans mb-3">
+          On the Global Stage
+        </p>
+        <h2 class="font-serif text-3xl md:text-4xl font-bold text-[#0d1117] leading-tight mb-4">
+          Where the industry gathers — I am there.
+        </h2>
+        <p class="font-sans text-[16px] text-[#6b6b6b] leading-relaxed">
+          Speaking, moderating, and learning at the events that shape global crypto and finance. This is where exclusive intelligence is formed — and what I bring back to SolidTrader readers.
+        </p>
+      </div>
+
+      <!-- Crypto & Trading Events -->
+      <div class="mb-12">
+        <h3 class="font-sans text-[11px] font-bold uppercase tracking-[0.2em] text-[#6b6b6b] mb-5 flex items-center gap-3">
+          <span class="inline-block w-6 h-px bg-[#6b6b6b]"></span>
+          Crypto &amp; Trading Events
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {cryptoEvents.map(ev => (
+            <div class="bg-white border border-[#e5e5e5] rounded-xl p-5 hover:border-[#1a8917] hover:shadow-md transition-all duration-200 group">
+              <div class="flex items-start justify-between mb-3">
+                <span class="text-2xl">{ev.flag}</span>
+                <span class="text-[11px] font-bold font-sans bg-[#f0fdf4] text-[#1a8917] border border-[#bbf7d0] px-2 py-0.5 rounded-full">
+                  {ev.year}
+                </span>
+              </div>
+              <h4 class="font-serif font-bold text-[15px] text-[#0d1117] mb-1 group-hover:text-[#1a8917] transition-colors leading-snug">
+                {ev.name}
+              </h4>
+              <p class="font-sans text-[12px] text-[#6b6b6b] mb-2">{ev.location}</p>
+              <p class="font-sans text-[12px] text-[#3d3d3d] leading-snug border-t border-[#f2f2f2] pt-2 mt-2">{ev.role}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Content & Marketing Events -->
+      <div>
+        <h3 class="font-sans text-[11px] font-bold uppercase tracking-[0.2em] text-[#6b6b6b] mb-5 flex items-center gap-3">
+          <span class="inline-block w-6 h-px bg-[#6b6b6b]"></span>
+          Content &amp; Digital Marketing Events
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {contentEvents.map(ev => (
+            <div class="bg-white border border-[#e5e5e5] rounded-xl p-5 hover:border-[#1a8917] hover:shadow-md transition-all duration-200 group">
+              <div class="flex items-start justify-between mb-3">
+                <span class="text-2xl">{ev.flag}</span>
+                <span class="text-[11px] font-bold font-sans bg-[#f8f4ff] text-[#7c3aed] border border-[#ede9fe] px-2 py-0.5 rounded-full">
+                  {ev.year}
+                </span>
+              </div>
+              <h4 class="font-serif font-bold text-[15px] text-[#0d1117] mb-1 group-hover:text-[#7c3aed] transition-colors leading-snug">
+                {ev.name}
+              </h4>
+              <p class="font-sans text-[12px] text-[#6b6b6b] mb-2">{ev.location}</p>
+              <p class="font-sans text-[12px] text-[#3d3d3d] leading-snug border-t border-[#f2f2f2] pt-2 mt-2">{ev.role}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ─── WHY SOLIDTRADER ───────────────────────────────────────────────────── -->
+  <section class="bg-[#0d1117] text-white">
+    <div class="max-w-[1192px] mx-auto px-6 py-14 md:py-20">
+      <div class="max-w-[720px] mx-auto text-center">
+
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#1a8917] font-sans mb-4">
+          Why SolidTrader?
+        </p>
+        <h2 class="font-serif text-3xl md:text-4xl font-bold text-white leading-tight mb-8">
+          I have seen it all. <br class="hidden md:block"/>Now I am sharing it with you.
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-left mb-10">
+          {[
+            {
+              icon: '🎯',
+              title: 'Exclusive Intelligence',
+              body: 'The signals, strategies, and airdrop alerts here come from real market participation — not scraped headlines or sponsored posts.',
+            },
+            {
+              icon: '🌍',
+              title: 'Global Network',
+              body: 'Relationships built at Token2049, Consensus, and Blockchain Life mean I hear about opportunities before they hit mainstream news.',
+            },
+            {
+              icon: '🛡️',
+              title: 'Navigate Safely',
+              body: 'I have been through every scam, rug-pull, and market crash. My job is to make sure you never have to learn those lessons the hard way.',
+            },
+          ].map(item => (
+            <div class="bg-[#161b22] border border-[#30363d] rounded-xl p-6">
+              <div class="text-3xl mb-4">{item.icon}</div>
+              <h3 class="font-serif font-bold text-[17px] text-white mb-2">{item.title}</h3>
+              <p class="font-sans text-[14px] text-[#8b949e] leading-relaxed">{item.body}</p>
+            </div>
+          ))}
+        </div>
+
+        <p class="font-sans text-[#8b949e] text-[15px] leading-relaxed">
+          SolidTrader is not a media company churning out content for clicks. It is a platform built by a trader, for traders — with every article written to give you a genuine edge in the markets. <strong class="text-white">Everything you read here is free. Always.</strong>
+        </p>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── GALLERY / CLOSING ─────────────────────────────────────────────────── -->
+  <section class="bg-white border-b border-[#e5e5e5]">
+    <div class="max-w-[1192px] mx-auto px-6 py-14 md:py-20">
+      <div class="flex flex-col md:flex-row items-center gap-12">
+
+        <!-- Casual image -->
+        <div class="flex-shrink-0">
+          <div class="w-64 h-80 rounded-2xl overflow-hidden shadow-xl ring-1 ring-[#e5e5e5]">
+            <img
+              src={CASUAL}
+              alt="Malik Flow Nassir — SolidTrader founder"
+              class="w-full h-full object-cover object-top"
+              width="256" height="320"
+              loading="lazy" decoding="async"
+            />
+          </div>
+        </div>
+
+        <!-- Closing copy -->
+        <div class="flex-1 max-w-[520px]">
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#1a8917] font-sans mb-4">
+            A note from Malik
+          </p>
+          <h2 class="font-serif text-3xl font-bold text-[#0d1117] leading-tight mb-6">
+            The market never sleeps.<br />Neither do I.
+          </h2>
+          <p class="font-sans text-[16px] text-[#6b6b6b] leading-relaxed mb-6">
+            Every morning I wake up and check the charts before I check my phone. Every conference I attend, I am scanning for the next wave — the opportunity that most people will not see for another six months. And then I sit down and write it for you, right here on SolidTrader.
+          </p>
+          <p class="font-sans text-[16px] text-[#6b6b6b] leading-relaxed mb-8">
+            If you are serious about building wealth in crypto, stick around. The best insights are the ones you have not read yet.
+          </p>
+          <div class="flex flex-wrap gap-4">
+            <a href="/"
+               class="inline-block bg-[#0d1117] text-white font-sans text-[13px] font-semibold px-6 py-3 rounded-full hover:bg-[#1a8917] transition-colors">
+              Read the latest articles →
+            </a>
+            <a href="/contact"
+               class="inline-block border border-[#e5e5e5] text-[#6b6b6b] font-sans text-[13px] px-6 py-3 rounded-full hover:border-[#242424] hover:text-[#242424] transition-colors">
+              Get in touch
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+</BaseLayout>

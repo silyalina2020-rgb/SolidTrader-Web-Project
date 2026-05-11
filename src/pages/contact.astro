@@ -1,0 +1,297 @@
+---
+export const prerender = false;
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { actions } from 'astro:actions';
+
+const result = Astro.getActionResult(actions.submitContact);
+---
+
+<BaseLayout
+  title="Contact SolidTrader — Partnerships & Inquiries"
+  description="Get in touch with the SolidTrader team for questions, strategic partnerships, advertisement opportunities, and media inquiries. We respond within 24–48 hours."
+  slug="contact"
+>
+
+  <!-- ─── PAGE HEADER ──────────────────────────────────────────────────────── -->
+  <section class="bg-[#0d1117] text-white">
+    <div class="max-w-[1192px] mx-auto px-6 py-14 md:py-20">
+      <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#1a8917] font-sans mb-3">
+        Contact
+      </p>
+      <h1 class="font-serif text-4xl md:text-5xl font-bold text-white leading-tight mb-4">
+        Let's Talk.
+      </h1>
+      <p class="font-sans text-[#8b949e] text-lg max-w-xl leading-relaxed">
+        Whether you have a market question, a partnership proposal, or just want to connect — we read every message personally and respond within 24–48 hours.
+      </p>
+    </div>
+  </section>
+
+  <!-- ─── MAIN CONTENT ─────────────────────────────────────────────────────── -->
+  <section class="bg-[#faf9f7] border-b border-[#e5e5e5]">
+    <div class="max-w-[1192px] mx-auto px-6 py-14 md:py-20">
+      <div class="flex flex-col lg:flex-row gap-12 lg:gap-16 items-start">
+
+        <!-- ── FORM ──────────────────────────────────────────────────────────── -->
+        <div class="flex-1 w-full">
+          <h2 class="font-serif text-2xl font-bold text-[#0d1117] mb-8">Send a Message</h2>
+
+          {result?.data?.success ? (
+            <div class="bg-[#f0fdf4] border border-[#86efac] rounded-xl p-6 flex items-start gap-4 mb-8">
+              <svg class="w-5 h-5 text-[#1a8917] flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+              </svg>
+              <div>
+                <p class="font-sans font-semibold text-[#166534] text-[15px]">Message sent successfully.</p>
+                <p class="font-sans text-[#16a34a] text-[13px] mt-0.5">We'll get back to you within 24–48 hours.</p>
+              </div>
+            </div>
+          ) : result?.error ? (
+            <div class="bg-[#fef2f2] border border-[#fca5a5] rounded-xl p-6 flex items-start gap-4 mb-8">
+              <svg class="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" stroke-width="2"/>
+                <path stroke-linecap="round" stroke-width="2" d="M12 8v4m0 4h.01"/>
+              </svg>
+              <p class="font-sans text-red-700 text-[14px]">{result.error.message || 'Something went wrong. Please try again.'}</p>
+            </div>
+          ) : null}
+
+          <div id="contact-status" class="mb-6"></div>
+
+          <form id="contact-form" action={actions.submitContact} method="POST" class="space-y-5">
+
+            <!-- Name + Email row -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label for="name" class="block font-sans text-[12px] font-semibold uppercase tracking-wider text-[#6b6b6b] mb-2">
+                  Full Name <span class="text-red-400">*</span>
+                </label>
+                <input
+                  type="text" id="name" name="name" required minlength="2"
+                  placeholder="Malik Flow"
+                  class="w-full bg-white border border-[#e5e5e5] text-[#242424] font-sans text-[14px] px-4 py-3 rounded-lg focus:outline-none focus:border-[#1a8917] focus:ring-1 focus:ring-[#1a8917] transition-colors placeholder-[#c4c4c4]"
+                />
+                {result?.error?.fields?.name && (
+                  <p class="mt-1.5 text-[12px] font-sans text-red-500">{result.error.fields.name[0]}</p>
+                )}
+              </div>
+              <div>
+                <label for="email" class="block font-sans text-[12px] font-semibold uppercase tracking-wider text-[#6b6b6b] mb-2">
+                  Email Address <span class="text-red-400">*</span>
+                </label>
+                <input
+                  type="email" id="email" name="email" required
+                  placeholder="you@example.com"
+                  class="w-full bg-white border border-[#e5e5e5] text-[#242424] font-sans text-[14px] px-4 py-3 rounded-lg focus:outline-none focus:border-[#1a8917] focus:ring-1 focus:ring-[#1a8917] transition-colors placeholder-[#c4c4c4]"
+                />
+                {result?.error?.fields?.email && (
+                  <p class="mt-1.5 text-[12px] font-sans text-red-500">{result.error.fields.email[0]}</p>
+                )}
+              </div>
+            </div>
+
+            <!-- Subject -->
+            <div>
+              <label for="subject" class="block font-sans text-[12px] font-semibold uppercase tracking-wider text-[#6b6b6b] mb-2">
+                Subject <span class="text-red-400">*</span>
+              </label>
+              <select
+                id="subject" name="subject" required
+                class="w-full bg-white border border-[#e5e5e5] text-[#242424] font-sans text-[14px] px-4 py-3 rounded-lg focus:outline-none focus:border-[#1a8917] focus:ring-1 focus:ring-[#1a8917] transition-colors appearance-none cursor-pointer"
+              >
+                <option value="" disabled selected>Select a subject…</option>
+                <option value="General Inquiry">General Inquiry</option>
+                <option value="Partnership / Advertising">Partnership / Advertising</option>
+                <option value="Content Collaboration">Content Collaboration</option>
+                <option value="Trading Question">Trading Question</option>
+                <option value="Technical Issue">Technical Issue</option>
+                <option value="Other">Other</option>
+              </select>
+              {result?.error?.fields?.subject && (
+                <p class="mt-1.5 text-[12px] font-sans text-red-500">{result.error.fields.subject[0]}</p>
+              )}
+            </div>
+
+            <!-- Message -->
+            <div>
+              <label for="message" class="block font-sans text-[12px] font-semibold uppercase tracking-wider text-[#6b6b6b] mb-2">
+                Message <span class="text-red-400">*</span>
+              </label>
+              <textarea
+                id="message" name="message" rows="6" required minlength="10"
+                placeholder="Tell us about your inquiry in detail…"
+                class="w-full bg-white border border-[#e5e5e5] text-[#242424] font-sans text-[14px] px-4 py-3 rounded-lg focus:outline-none focus:border-[#1a8917] focus:ring-1 focus:ring-[#1a8917] transition-colors placeholder-[#c4c4c4] resize-none"
+              ></textarea>
+              {result?.error?.fields?.message && (
+                <p class="mt-1.5 text-[12px] font-sans text-red-500">{result.error.fields.message[0]}</p>
+              )}
+            </div>
+
+            <!-- Privacy note + submit -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-1">
+              <p class="font-sans text-[12px] text-[#6b6b6b] flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-[#1a8917] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m0 0v2m0-2h2m-2 0H10m2-9a3 3 0 00-3 3v1H7a2 2 0 00-2 2v5a2 2 0 002 2h10a2 2 0 002-2v-5a2 2 0 00-2-2h-2V9a3 3 0 00-3-3z"/>
+                </svg>
+                Your data is private and never shared with third parties.
+              </p>
+              <button
+                type="submit"
+                class="flex-shrink-0 inline-flex items-center gap-2 bg-[#0d1117] text-white font-sans text-[13px] font-semibold px-8 py-3 rounded-lg hover:bg-[#1a8917] transition-colors"
+              >
+                Send Message
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                </svg>
+              </button>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- ── INFO PANEL ─────────────────────────────────────────────────────── -->
+        <aside class="w-full lg:w-[320px] flex-shrink-0 space-y-6">
+
+          <!-- Contact details -->
+          <div class="bg-white border border-[#e5e5e5] rounded-xl p-6">
+            <h3 class="font-serif font-bold text-[17px] text-[#0d1117] mb-5">Contact Details</h3>
+            <ul class="space-y-4">
+              <li class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-lg bg-[#f0fdf4] flex items-center justify-center flex-shrink-0">
+                  <svg class="w-4 h-4 text-[#1a8917]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                  </svg>
+                </div>
+                <div>
+                  <p class="font-sans text-[11px] uppercase tracking-wider text-[#6b6b6b] font-semibold">Email</p>
+                  <a href="mailto:solidtrader0biz@gmail.com" class="font-sans text-[13px] text-[#242424] hover:text-[#1a8917] transition-colors break-all">
+                    solidtrader0biz@gmail.com
+                  </a>
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-lg bg-[#f0fdf4] flex items-center justify-center flex-shrink-0">
+                  <svg class="w-4 h-4 text-[#1a8917]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                </div>
+                <div>
+                  <p class="font-sans text-[11px] uppercase tracking-wider text-[#6b6b6b] font-semibold">Response Time</p>
+                  <p class="font-sans text-[13px] text-[#242424]">Within 24–48 hours</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-lg bg-[#f0fdf4] flex items-center justify-center flex-shrink-0">
+                  <svg class="w-4 h-4 text-[#1a8917]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  </svg>
+                </div>
+                <div>
+                  <p class="font-sans text-[11px] uppercase tracking-wider text-[#6b6b6b] font-semibold">Based in</p>
+                  <p class="font-sans text-[13px] text-[#242424]">United States</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- B2B / Partnerships -->
+          <div class="bg-[#0d1117] border border-[#30363d] rounded-xl p-6">
+            <div class="flex items-center gap-2 mb-4">
+              <div class="w-1.5 h-1.5 rounded-full bg-[#1a8917]"></div>
+              <p class="font-sans text-[11px] uppercase tracking-wider text-[#1a8917] font-bold">Partnerships & B2B</p>
+            </div>
+            <h3 class="font-serif font-bold text-[17px] text-white leading-snug mb-3">
+              Open to Strategic Collaboration
+            </h3>
+            <p class="font-sans text-[13px] text-[#8b949e] leading-relaxed mb-4">
+              We are open to strategic partnerships, advertisement opportunities, and professional collaborations. Our team rigorously reviews all inquiries to ensure they meet our legal and quality standards before proceeding.
+            </p>
+            <ul class="space-y-2">
+              {['Sponsored Content', 'Banner Advertising', 'Affiliate Partnerships', 'Media & Press'].map(item => (
+                <li class="flex items-center gap-2 font-sans text-[13px] text-[#8b949e]">
+                  <svg class="w-3.5 h-3.5 text-[#1a8917] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                  </svg>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <!-- Privacy assurance -->
+          <div class="bg-white border border-[#e5e5e5] rounded-xl p-5 flex items-start gap-3">
+            <svg class="w-5 h-5 text-[#1a8917] flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+            <div>
+              <p class="font-sans text-[13px] font-semibold text-[#242424] mb-0.5">Secure &amp; Private</p>
+              <p class="font-sans text-[12px] text-[#6b6b6b] leading-relaxed">
+                All communications are confidential. We never share, sell, or disclose your personal information to any third party.
+              </p>
+            </div>
+          </div>
+
+        </aside>
+      </div>
+    </div>
+  </section>
+
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement;
+  const status = document.getElementById('contact-status') as HTMLDivElement;
+  const submitBtn = form.querySelector('[type="submit"]') as HTMLButtonElement;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    status.innerHTML = '';
+    submitBtn.disabled = true;
+
+    const fd = new FormData(form);
+    const body = Object.fromEntries(fd.entries());
+
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+      const json = await res.json();
+
+      if (res.ok && json.data?.success) {
+        status.innerHTML = `
+          <div class="bg-[#f0fdf4] border border-[#86efac] rounded-xl p-6 flex items-start gap-4">
+            <svg class="w-5 h-5 text-[#1a8917] flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+            </svg>
+            <div>
+              <p class="font-sans font-semibold text-[#166534] text-[15px]">Message sent successfully.</p>
+              <p class="font-sans text-[#16a34a] text-[13px] mt-0.5">We'll get back to you within 24–48 hours.</p>
+            </div>
+          </div>`;
+        form.reset();
+      } else {
+        const msg = json.error?.message || 'Something went wrong. Please try again.';
+        status.innerHTML = `
+          <div class="bg-[#fef2f2] border border-[#fca5a5] rounded-xl p-6 flex items-start gap-4">
+            <svg class="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" stroke-width="2"/>
+              <path stroke-linecap="round" stroke-width="2" d="M12 8v4m0 4h.01"/>
+            </svg>
+            <p class="font-sans text-red-700 text-[14px]">${msg}</p>
+          </div>`;
+      }
+    } catch {
+      status.innerHTML = `
+        <div class="bg-[#fef2f2] border border-[#fca5a5] rounded-xl p-6">
+          <p class="font-sans text-red-700 text-[14px]">Something went wrong. Please try again.</p>
+        </div>`;
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+</script>
+
+</BaseLayout>

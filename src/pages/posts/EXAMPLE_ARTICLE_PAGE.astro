@@ -1,0 +1,375 @@
+---
+/**
+ * EXAMPLE: Complete Article Page with Full SEO Implementation
+ * This shows how to use all the SEO components together on a real page
+ * 
+ * File: src/pages/posts/[slug].astro (REFERENCE IMPLEMENTATION)
+ * 
+ * Copy the structure and adapt to your actual article page
+ */
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SEOHead2026 from '../../components/SEOHead2026.astro';
+import BreadcrumbNav from '../../components/BreadcrumbNav.astro';
+import AuthorSchema from '../../components/AuthorSchema.astro';
+import ArticleMetadata from '../../components/ArticleMetadata.astro';
+import { auditArticle, formatAuditReportMarkdown } from '../../lib/seo-auditor';
+
+// ===== THIS IS AN EXAMPLE - REPLACE WITH YOUR ACTUAL DATA FETCHING =====
+// Example: Fetch from Supabase
+/*
+const { slug } = Astro.params;
+const supabase = createClient(
+  import.meta.env.PUBLIC_SUPABASE_URL,
+  import.meta.env.PUBLIC_SUPABASE_ANON_KEY
+);
+
+const { data: post } = await supabase
+  .from('posts')
+  .select('*')
+  .eq('slug', slug)
+  .single();
+
+if (!post) {
+  return Astro.redirect('/404');
+}
+*/
+
+// ===== MOCK DATA FOR DEMONSTRATION =====
+const post = {
+  id: '1',
+  slug: 'bitcoin-reaches-new-ath',
+  title: 'Bitcoin Reaches New All-Time High in 2024: What It Means for Traders',
+  description:
+    'Bitcoin surges past previous ATH as institutional adoption accelerates. Analyzing market trends, key support levels, and trading strategies for the bull run.',
+  content: `
+    Bitcoin has reached a new all-time high, breaking previous records and capturing worldwide attention. 
+    This comprehensive analysis examines the factors driving this surge, market dynamics, and what it means for traders.
+    
+    ## Key Market Drivers
+    
+    The surge in Bitcoin's price can be attributed to several interconnected factors that have created a perfect storm
+    of bullish sentiment in the cryptocurrency market.
+    
+    Institutional adoption continues to accelerate, with major corporations and investment firms allocating significant
+    portions of their portfolios to Bitcoin. Federal Reserve policy shifts have also influenced capital flows toward
+    alternative assets, making Bitcoin an attractive hedge against inflation.
+    
+    ## Trading Strategy Considerations
+    
+    For active traders, the current market conditions present both opportunities and risks. Here are key considerations:
+    
+    1. Risk Management: Always implement stop-loss orders at 2-3% below entry points
+    2. Technical Levels: Watch key resistance and support levels during high-volatility periods
+    3. Portfolio Allocation: Don't over-leverage; maintain proper position sizing
+    4. Market Sentiment: Monitor funding rates and large trader positions for reversal signals
+    
+    ## Long-Term Outlook
+    
+    The fundamental picture suggests Bitcoin could continue appreciating, but be prepared for volatility.
+    Historical data shows ATH breakouts are often followed by consolidation periods.
+  `,
+  image: 'https://www.solidtrader.biz/images/bitcoin-ath-2024.webp',
+  image_alt: 'Bitcoin price chart showing new all-time high in 2024',
+  author: 'John Crypto Analyst',
+  author_slug: 'john-crypto-analyst',
+  category: 'Bitcoin News',
+  tags: ['Bitcoin', 'ATH', 'Price Analysis', 'Trading Strategy', 'Market Report', 'Bull Run'],
+  focus_keyword: 'bitcoin all-time high 2024',
+  published_at: '2024-01-15T10:30:00Z',
+  updated_at: '2024-01-20T14:45:00Z',
+  reading_time: 8,
+};
+
+// ===== SEO VALIDATION =====
+const seoAudit = auditArticle({
+  title: post.title,
+  description: post.description,
+  slug: post.slug,
+  image: post.image,
+  imageAlt: post.image_alt,
+  author: post.author,
+  authorSlug: post.author_slug,
+  datePublished: post.published_at,
+  dateModified: post.updated_at,
+  category: post.category,
+  tags: post.tags,
+  focusKeyword: post.focus_keyword,
+  content: post.content,
+});
+
+console.log('SEO Audit Results:', seoAudit);
+
+// ===== BREADCRUMB STRUCTURE =====
+const breadcrumbs = [
+  {
+    name: 'SolidTrader',
+    url: 'https://www.solidtrader.biz',
+  },
+  {
+    name: post.category,
+    url: `https://www.solidtrader.biz/category/${post.category.toLowerCase().replace(/\s+/g, '-')}`,
+  },
+  {
+    name: post.title,
+    url: `https://www.solidtrader.biz/posts/${post.slug}`,
+  },
+];
+
+// ===== AUTHOR DATA =====
+const author = {
+  name: post.author,
+  slug: post.author_slug,
+  bio: 'Experienced crypto trader and market analyst with 8+ years in cryptocurrency markets. Specialized in technical analysis and risk management.',
+  image: 'https://www.solidtrader.biz/authors/john-crypto-analyst.jpg',
+  email: 'john@solidtrader.biz',
+  twitterHandle: '@JohnCryptoAnalyst',
+  linkedinUrl: 'https://linkedin.com/in/john-analyst',
+  expertise: ['Bitcoin', 'Technical Analysis', 'Trading Strategy', 'Risk Management', 'Market Analysis'],
+  articlesCount: 127,
+};
+
+// ===== CANONICAL URL =====
+const canonicalUrl = `https://www.solidtrader.biz/posts/${post.slug}`;
+---
+
+<BaseLayout
+  title={post.title}
+  description={post.description}
+  canonical={canonicalUrl}
+>
+  <head>
+    <!-- Get all SEO benefits from SEOHead2026 -->
+    <SEOHead2026
+      title={post.title}
+      description={post.description}
+      canonicalUrl={canonicalUrl}
+      image={post.image}
+      imageAlt={post.image_alt}
+      author={post.author}
+      authorSlug={post.author_slug}
+      publishedDate={post.published_at}
+      modifiedDate={post.updated_at}
+      articleContent={post.content}
+      category={post.category}
+      tags={post.tags}
+      focusKeyword={post.focus_keyword}
+      isArticle={true}
+      breadcrumbs={breadcrumbs}
+    />
+  </head>
+
+  <main class="max-w-4xl mx-auto px-4 py-8 sm:py-12">
+    <!-- Breadcrumb Navigation with Schema -->
+    <BreadcrumbNav breadcrumbs={breadcrumbs} showSchema={true} />
+
+    <!-- Article Header -->
+    <article
+      class="mt-8"
+      itemscope
+      itemtype="https://schema.org/NewsArticle"
+    >
+      <!-- Main Title -->
+      <h1
+        class="text-4xl sm:text-5xl font-bold text-gray-900 mb-4 leading-tight"
+        itemprop="headline"
+      >
+        {post.title}
+      </h1>
+
+      <!-- Featured Image -->
+      {
+        post.image && (
+          <figure class="my-8 rounded-lg overflow-hidden">
+            <img
+              src={post.image}
+              alt={post.image_alt}
+              itemprop="image"
+              class="w-full h-auto max-h-[500px] object-cover"
+              width="800"
+              height="450"
+              loading="eager"
+              decoding="async"
+            />
+            <figcaption class="px-4 py-2 bg-gray-50 text-sm text-gray-600 italic">
+              {post.image_alt}
+            </figcaption>
+          </figure>
+        )
+      }
+
+      <!-- Article Metadata (Author, Date, Reading Time) -->
+      <ArticleMetadata
+        metadata={{
+          author: post.author,
+          authorUrl: `https://www.solidtrader.biz/author/${post.author_slug}`,
+          publishedDate: post.published_at,
+          modifiedDate: post.updated_at,
+          readingTime: post.reading_time,
+          category: post.category,
+          categoryUrl: `https://www.solidtrader.biz/category/${post.category.toLowerCase().replace(/\s+/g, '-')}`,
+          tags: post.tags,
+        }}
+        format="full"
+        showModifiedDate={true}
+      />
+
+      <!-- Article Description/Excerpt -->
+      <p
+        class="text-xl text-gray-600 my-6 leading-relaxed"
+        itemprop="description"
+      >
+        {post.description}
+      </p>
+
+      <!-- Hidden metadata for schema -->
+      <meta itemprop="author" content={post.author} />
+      <meta itemprop="datePublished" content={post.published_at} />
+      <meta itemprop="dateModified" content={post.updated_at} />
+
+      <!-- Main Article Content -->
+      <div
+        class="prose prose-lg max-w-none my-8 text-gray-700 leading-relaxed"
+        itemprop="articleBody"
+      >
+        {post.content
+          .split('\n\n')
+          .filter((para) => para.trim())
+          .map((para) => {
+            if (para.startsWith('## ')) {
+              return (
+                <h2 class="text-2xl font-bold mt-6 mb-4 text-gray-900">
+                  {para.replace('## ', '')}
+                </h2>
+              );
+            }
+            if (para.startsWith('1. ')) {
+              return <li class="ml-6">{para.replace(/^\d+\. /, '')}</li>;
+            }
+            return <p class="mb-4">{para}</p>;
+          })}
+      </div>
+
+      <!-- Author Bio/Schema -->
+      <div class="my-12 pt-8 border-t border-gray-200">
+        <h3 class="text-lg font-bold mb-4">About the Author</h3>
+        <AuthorSchema author={author} isMainSchema={false} />
+      </div>
+
+      <!-- Call to Action -->
+      <div class="mt-12 p-6 bg-blue-50 rounded-lg border-l-4 border-blue-600">
+        <p class="text-s text-gray-700 mb-4">
+          <strong>⚠️ Disclaimer:</strong> This article is for educational purposes only.
+          Cryptocurrency trading involves substantial risk. Always conduct your own research
+          and consult with a financial advisor before making investment decisions.
+        </p>
+      </div>
+
+      <!-- Related Articles (Optional but recommended for SEO) -->
+      <div class="mt-12">
+        <h3 class="text-2xl font-bold mb-6">Related Articles</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          {/* You would map through related articles here */}
+          <div class="p-4 border rounded-lg hover:shadow-lg transition-shadow">
+            <h4 class="font-bold text-lg mb-2">Ethereum Layer 2 Scaling Solutions</h4>
+            <p class="text-sm text-gray-600">Exploring the most promising L2 solutions...</p>
+            <a href="#" class="text-blue-600 hover:text-blue-700 font-medium text-sm">
+              Read More →
+            </a>
+          </div>
+          <div class="p-4 border rounded-lg hover:shadow-lg transition-shadow">
+            <h4 class="font-bold text-lg mb-2">DeFi Protocol Security Best Practices</h4>
+            <p class="text-sm text-gray-600">How to safely interact with DeFi protocols...</p>
+            <a href="#" class="text-blue-600 hover:text-blue-700 font-medium text-sm">
+              Read More →
+            </a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Share Buttons (Optional but improve engagement) -->
+    <div class="mt-12 pt-8 border-t border-gray-200 flex gap-4">
+      <button
+        class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+        onclick={`window["gtag"]?.('event', 'social_share', {platform: 'twitter', article: '${post.slug}'})`}
+      >
+        Share on Twitter
+      </button>
+      <button
+        class="px-4 py-2 bg-blue-700 text-white rounded hover:bg-blue-800"
+        onclick={`window["gtag"]?.('event', 'social_share', {platform: 'facebook', article: '${post.slug}'})`}
+      >
+        Share on Facebook
+      </button>
+      <button
+        class="px-4 py-2 bg-gray-700 text-white rounded hover:bg-gray-800"
+        onclick={`window["gtag"]?.('event', 'social_share', {platform: 'linkedin', article: '${post.slug}'})`}
+      >
+        Share on LinkedIn
+      </button>
+    </div>
+  </main>
+
+  <!-- Engagement Tracking Script -->
+  <script>
+    // Track reading engagement
+    let scrollPercent = 0;
+    let timeSpent = 0;
+    let lastActivityTime = Date.now();
+
+    window.addEventListener('scroll', () => {
+      const scrollHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const scrolled = window.scrollY;
+      scrollPercent = scrollHeight > 0 ? (scrolled / scrollHeight) * 100 : 0;
+    });
+
+    window.addEventListener('mousemove', () => {
+      lastActivityTime = Date.now();
+    });
+
+    // Track engagement when user leaves
+    window.addEventListener('beforeunload', () => {
+      timeSpent = Math.round((Date.now() - lastActivityTime) / 1000);
+      if (navigator.sendBeacon && window.gtag) {
+        gtag('event', 'article_engagement', {
+          article_title: document.title,
+          article_slug: window.location.pathname,
+          scroll_percent: Math.round(scrollPercent),
+          time_spent_seconds: timeSpent,
+        });
+      }
+    });
+  </script>
+</BaseLayout>
+
+<style>
+  article {
+    font-size: 1.125rem;
+    line-height: 1.75;
+  }
+
+  article h2 {
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  article li {
+    list-style-type: decimal;
+    margin-bottom: 0.5rem;
+  }
+
+  article p {
+    margin-bottom: 1.5rem;
+  }
+
+  .prose {
+    color: #374151;
+  }
+
+  .prose strong {
+    color: #1f2937;
+    font-weight: 700;
+  }
+</style>

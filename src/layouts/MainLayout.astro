@@ -1,0 +1,94 @@
+---
+import '../styles/global.css';
+import Navbar from '../components/Navbar.astro';
+import SEOHead from '../components/SEOHead.astro';
+
+const { 
+  title,
+  hideFooter = false,
+  slug = '',
+  description = 'SolidTrader - Financial Intelligence and Crypto Reports',
+  keywords = 'crypto, trading, finance, bitcoin, investment',
+  robots = 'index, follow',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="google-site-verification" content="MlpJw8l5mkg-C4UXpSfP0IkEJIVeI5Dc4jloEQBhyRA" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<SEOHead 
+			title={`${title} | SolidTrader`} 
+			description={description} 
+			slug={slug} 
+			category="" 
+			keywords={keywords}
+			robots={robots}
+		/>
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=5" />
+		<link rel="shortcut icon" href="/favicon.png?v=5" />
+		<link rel="manifest" href="/site.webmanifest?v=5" />
+		<meta name="theme-color" content="#ffffff" />
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+	</head>
+
+	<body>
+		<Navbar />
+
+		<div class="site-wrapper">
+			<main class="content-area">
+				<slot />
+			</main>
+		</div>
+
+		{ !hideFooter && (
+		<footer class="main-footer">
+			<div class="container">
+				<div class="footer-grid">
+					<div class="footer-info">
+						<a href="/" class="logo light">SOLID<span>TRADER</span></a>
+						<p>Your trusted source for crypto intelligence.</p>
+					</div>
+					<ul class="footer-legal">
+						<li><a href="/privacy-policy">Privacy Policy</a></li>
+						<li><a href="/terms">Terms</a></li>
+						<li><a href="/contact">Support</a></li>
+					</ul>
+				</div>
+				<div class="copyright">
+					&copy; {new Date().getFullYear()} SolidTrader. All rights reserved.
+				</div>
+			</div>
+		</footer>
+		)}
+	</body>
+</html>
+<style is:global>
+	:root {
+		--primary-action: #7b61ff; 
+		--text-main: #111111; 
+		--bg-main: #f8f9fc; 
+		--card-border: #e6e9f1; 
+		--header-bg: rgba(255, 255, 255, 0.98);
+		--font-title: "Playfair Display", serif;
+		--font-body: "Poppins", sans-serif;
+	}
+
+	* { box-sizing: border-box; margin: 0; padding: 0; }
+	body { font-family: var(--font-body); background-color: var(--bg-main); color: var(--text-main); line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; }
+	.no-scroll { overflow: hidden; } /* للهاتف عند فتح المنيو */
+
+	.container { max-width: 1300px; margin: 0 auto; padding: 0 24px; width: 100%; }
+	.site-wrapper { flex: 1; display: flex; flex-direction: column; }
+	
+	/* Footer */
+	.main-footer { background: #0b1121; color: #ffffff; padding: 4rem 0 2rem; margin-top: 5rem; }
+	.footer-grid { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 30px; }
+	.footer-legal { list-style: none; display: flex; gap: 1.5rem; flex-wrap: wrap; }
+	.footer-legal a { color: #94a3b8; text-decoration: none; font-size: 0.85rem; }
+	.copyright { border-top: 1px solid #1e293b; padding-top: 2rem; text-align: center; color: #64748b; font-size: 0.8rem; margin-top: 3rem; }
+</style>

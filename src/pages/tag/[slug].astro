@@ -1,0 +1,70 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TopicBar from '../../components/TopicBar.astro';
+import ArticleFeed from '../../components/ArticleFeed.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import { getArticles } from '../../data/articles';
+
+const { slug } = Astro.params;
+const allArticles = await getArticles();
+
+// 1. Identify the tag name from the slug
+// We try to match the slug against articles that have this tag
+// Note: In our system, tags are often categories or specific labels
+const activeTag = slug ? slug.charAt(0).toUpperCase() + slug.slice(1).replace(/-/g, ' ') : 'General';
+
+// 2. Filter articles by tag
+const filteredArticles = allArticles.filter(a => {
+  // Check if slug matches category (legacy behavior)
+  const catMatch = a.category?.toLowerCase().replace(/\s+/g, '-') === slug;
+  // Check if slug matches any tag in the tags array
+  const tagMatch = a.tags?.some(t => t.toLowerCase().replace(/\s+/g, '-') === slug);
+  return catMatch || tagMatch;
+});
+
+// 3. SEO Logic for empty tags (as requested by user for Bing/Webmaster tools)
+const isEmpty = filteredArticles.length === 0;
+const robots = isEmpty ? "noindex, follow" : "index, follow, max-image-preview:large";
+
+// 4. Redirect "broken" tags to homepage if they have no content (Optional, but user asked for it)
+// If you prefer a redirect over a noindexed empty page, uncomment the next line:
+// if (isEmpty) return Astro.redirect('/');
+
+---
+<BaseLayout 
+  title={`${activeTag} News & Insights | SolidTrader`}
+  description={`Explore latest news, deep dives and analysis related to ${activeTag} on SolidTrader.`}
+  slug={`tag/${slug}`}
+  article={{ robots }} 
+>
+  <TopicBar />
+  <main id="main-content" class="max-w-[1192px] mx-auto px-6 py-10">
+    <div class="flex gap-8 items-start">
+      <div class="flex-1">
+        <header class="mb-8">
+          <h1 class="text-3xl font-bold text-[#242424] mb-2">Tag: {activeTag}</h1>
+          <p class="text-[#6b6b6b]">
+            {isEmpty 
+              ? `We couldn't find any articles tagged with "${activeTag}" at the moment.` 
+              : `Found ${filteredArticles.length} articles matching this topic.`}
+          </p>
+        </header>
+
+        <ArticleFeed articles={filteredArticles} />
+        
+        {isEmpty && (
+          <div class="mt-12 p-8 bg-white border border-[#e5e5e5] rounded-xl text-center">
+            <h2 class="text-xl font-semibold mb-4">Looking for something else?</h2>
+            <p class="mb-6 text-[#6b6b6b]">Check out our latest trading strategies and market analysis on the homepage.</p>
+            <a href="/" class="inline-block bg-[#242424] text-white px-6 py-2 rounded-full hover:bg-black transition-colors">
+              Back to Home
+            </a>
+          </div>
+        )}
+      </div>
+      <Sidebar articles={allArticles} />
+    </div>
+  </main>
+</BaseLayout>

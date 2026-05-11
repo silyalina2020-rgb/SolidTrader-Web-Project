@@ -1,0 +1,21 @@
+---
+// src/components/TopicBar.astro
+import TopicFilter from './TopicFilter.jsx';
+import { getActiveCategories, SLUG_CATEGORY_MAP } from '../data/articles';
+
+// Detect active category from both query param (legacy) and URL path (/category/slug)
+const pathname = Astro.url.pathname;
+const pathSlug  = pathname.startsWith('/category/') ? pathname.replace('/category/', '') : null;
+const activeCategory =
+  Astro.url.searchParams.get('category') ||
+  (pathSlug ? SLUG_CATEGORY_MAP[pathSlug] : null) ||
+  'For you';
+
+const liveCategories = await getActiveCategories();
+const topicTags = ['For you', ...liveCategories];
+---
+<div class="sticky top-[86px] z-40 bg-white border-b border-[#e5e5e5] h-[48px]">
+  <div class="max-w-[1192px] mx-auto px-6 h-full flex items-center overflow-x-auto scrollbar-hide">
+    <TopicFilter client:load tags={topicTags} activeCategory={activeCategory} />
+  </div>
+</div>

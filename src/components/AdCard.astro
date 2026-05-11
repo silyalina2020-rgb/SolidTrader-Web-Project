@@ -1,0 +1,97 @@
+---
+// src/components/AdCard.astro
+export interface Props {
+  title?: string;
+  description?: string;
+  ctaText?: string;
+  link?: string;
+  imageUrl?: string;
+}
+
+const {
+  title = "Unlock Premium Trading Signals",
+  description = "Get access to institutional-grade crypto analytics, real-time alerts, and expert market insights with SolidTrader Pro.",
+  ctaText = "Go Premium",
+  link = "/pro",
+  imageUrl = "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&q=80&w=800",
+} = Astro.props;
+---
+
+<article class="crypto-card ad-card">
+  <div class="card-thumb">
+    <div class="ad-badge">SPONSORED</div>
+    <img src={imageUrl} alt={title} loading="lazy" />
+  </div>
+  
+  <div class="card-body">
+    <div class="card-meta">
+      <span class="meta-tag pro-tag">SolidTrader Pro</span>
+    </div>
+    <h3 class="card-title ad-title">{title}</h3>
+    <p class="card-excerpt">{description}</p>
+    
+    <div class="card-footer">
+      <span class="footer-text">Elevate your trading</span>
+      <a href={link} class="btn-read btn-cta">{ctaText} &rarr;</a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .ad-card {
+    border: 2px solid transparent;
+    background: linear-gradient(var(--card-bg), var(--card-bg)) padding-box,
+                linear-gradient(135deg, #7b61ff, #00d2ff) border-box;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(123, 97, 255, 0.1);
+  }
+  
+  .ad-card:hover {
+    box-shadow: 0 20px 40px rgba(123, 97, 255, 0.2);
+    transform: translateY(-12px);
+  }
+
+  .ad-badge {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: rgba(0, 0, 0, 0.75);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    z-index: 10;
+    backdrop-filter: blur(4px);
+  }
+
+  .pro-tag {
+    background: linear-gradient(135deg, #7b61ff, #00d2ff);
+    color: white;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+  }
+
+  .ad-title {
+    background: linear-gradient(135deg, var(--text-main), #7b61ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .btn-cta {
+    background: var(--primary-action);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+  }
+
+  .btn-cta:hover {
+    background: #6449ff;
+    color: white;
+    opacity: 1;
+    transform: translateX(4px);
+  }
+</style>

@@ -1,0 +1,6 @@
+---
+// src/pages/blog/[slug].astro
+// Redirect all old blog links to canonical root slug path
+const { slug } = Astro.params;
+return Astro.redirect(`/${slug}`, 301);
+---

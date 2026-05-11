@@ -1,0 +1,147 @@
+---
+import AdminLayout from '../../components/admin/AdminLayout.astro';
+import { getSupabaseAdmin } from '../../lib/supabase';
+
+const supabaseAdmin = getSupabaseAdmin();
+
+// Disable caching for admin dashboard
+Astro.response.headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+Astro.response.headers.set('Expires', '0');
+
+// Fetch all messages ordered by newest first from database
+const { data: messages, error } = await supabaseAdmin
+  .from('messages')
+  .select('*')
+  .order('created_at', { ascending: false });
+
+if (error) {
+  console.error('Fetch error:', error);
+}
+
+const safeMessages = messages ?? [];
+
+// Handle delete action (POST from table)
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = form.get('action');
+  const id = form.get('id');
+  
+  if (action === 'delete' && id) {
+    const { error: deleteError } = await supabaseAdmin
+      .from('messages')
+      .delete()
+      .eq('id', id);
+    
+    if (deleteError) {
+      console.error('Delete error:', deleteError);
+    } else {
+      return Astro.redirect('/admin/messages?deleted=1');
+    }
+  }
+}
+
+const showDeletedToast = Astro.url.searchParams.get('deleted') === '1';
+---
+
+<AdminLayout title="Messages — SolidTrader Admin" active="messages">
+  
+  <div class="mb-10 flex items-center justify-between">
+    <div>
+      <h1 class="text-3xl font-bold text-[#1d2327] font-sans tracking-tight">Messages</h1>
+      <p class="text-sm text-[#50575e] mt-1 font-sans">
+        Review and manage inquiries from your readers ({safeMessages.length} total)
+      </p>
+    </div>
+  </div>
+
+  {showDeletedToast && (
+    <div class="mb-6 bg-white border-l-4 border-green-500 shadow-sm px-4 py-3 text-green-700 flex items-center gap-3 animate-fade-in">
+      <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+      </svg>
+      <p class="text-sm font-semibold">Message deleted successfully.</p>
+    </div>
+  )}
+
+  <div class="bg-white border border-[#c3c4c7] rounded-sm shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse bg-white">
+        <thead>
+          <tr class="bg-[#f6f7f7] border-b border-[#c3c4c7]">
+            <th class="px-5 py-3 text-[14px] font-bold text-[#1d2327] font-sans w-[180px]">Date</th>
+            <th class="px-5 py-3 text-[14px] font-bold text-[#1d2327] font-sans w-[220px]">From</th>
+            <th class="px-5 py-3 text-[14px] font-bold text-[#1d2327] font-sans">Message Preview</th>
+            <th class="px-5 py-3 text-[14px] font-bold text-[#1d2327] font-sans text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#f0f0f1]">
+          {safeMessages.length === 0 ? (
+            <tr>
+              <td colspan="4" class="px-6 py-16 text-center text-[#50575e] font-sans italic">
+                No messages found in the database.
+              </td>
+            </tr>
+          ) : (
+            safeMessages.map((msg: any) => (
+              <tr class="group hover:bg-[#f6f7f7] transition-colors" id={`row-${msg.id}`}>
+                <td class="px-5 py-4 whitespace-nowrap text-[13px] text-[#50575e] align-top bg-white group-hover:bg-[#f6f7f7]">
+                  {new Date(msg.created_at).toLocaleDateString('en-US', {
+                    month: 'long', day: 'numeric', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                  })}
+                </td>
+                <td class="px-5 py-4 bg-white group-hover:bg-[#f6f7f7] align-top">
+                  <div class="flex flex-col">
+                    <span class="text-[14px] font-bold text-[#2271b1] hover:underline cursor-pointer">{msg.name}</span>
+                    <span class="text-[12px] text-[#50575e] font-mono break-all mt-1">{msg.email}</span>
+                  </div>
+                </td>
+                <td class="px-5 py-4 bg-white group-hover:bg-[#f6f7f7]">
+                  <div class="message-content transition-all duration-300">
+                    <p class="text-[13px] text-[#2c3338] line-clamp-2 leading-relaxed" id={`text-${msg.id}`}>
+                      {msg.message}
+                    </p>
+                    <button 
+                      type="button"
+                      onclick={`document.getElementById('text-${msg.id}').classList.toggle('line-clamp-2'); this.innerText = this.innerText === 'Read more' ? 'Read less' : 'Read more'`}
+                      class="text-[11px] text-[#2271b1] font-bold uppercase tracking-wider mt-2 hover:text-[#135e96]"
+                    >
+                      Read more
+                    </button>
+                  </div>
+                </td>
+                <td class="px-5 py-4 text-right bg-white group-hover:bg-[#f6f7f7] align-top">
+                  <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <form method="POST" onsubmit="return confirm('Delete this message permanently?')">
+                      <input type="hidden" name="action" value="delete" />
+                      <input type="hidden" name="id" value={msg.id} />
+                      <button type="submit" 
+                              class="text-[#b32d2e] hover:bg-[#fcf0f1] p-2 rounded-sm border border-transparent hover:border-[#f1c4c4] transition-all"
+                              title="Delete Message">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                 d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <style>
+    .animate-fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+
+</AdminLayout>

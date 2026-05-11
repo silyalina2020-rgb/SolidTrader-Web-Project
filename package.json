@@ -1,0 +1,42 @@
+{
+  "name": "solidtrader",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "prebuild": "node scripts/indexnow.mjs --setup",
+    "build": "astro build",
+    "postbuild": "node scripts/indexnow.mjs",
+    "preview": "astro preview",
+    "clean": "Remove-Item -Recurse -Force node_modules, .astro, dist package-lock.json -ErrorAction SilentlyContinue",
+    "index:all": "node scripts/bulk-index.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "^5.0.2",
+    "@astrojs/sitemap": "^3.7.2",
+    "@astrojs/tailwind": "^6.0.2",
+    "@astrojs/vercel": "^10.0.3",
+    "@supabase/ssr": "^0.5.2",
+    "@supabase/supabase-js": "^2.105.1",
+    "@tailwindcss/vite": "^4.2.4",
+    "@types/react": "^18.3.1",
+    "@types/react-dom": "^18.3.1",
+    "astro": "^6.1.2",
+    "cheerio": "^1.2.0",
+    "dotenv": "^17.3.1",
+    "googleapis": "^171.4.0",
+    "quill-image-resize-module-react": "^3.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-quill": "^2.0.0",
+    "tailwindcss": "^4.2.4"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.4.20",
+    "cssnano": "^7.1.1",
+    "postcss": "^8.4.49",
+    "terser": "^5.31.1"
+  }
+}

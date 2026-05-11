@@ -1,0 +1,171 @@
+---
+// Hybrid mode: Fetch at runtime but allow Astro to cache if needed
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RelatedPosts from '../components/RelatedPosts.astro';
+import ClapButton from '../components/ClapButton.jsx';
+import AuthorFollow from '../components/AuthorFollow.jsx';
+import ReadingProgress from '../components/ReadingProgress.jsx';
+import AdUnit from '../components/ads/AdUnit.astro';
+import { getArticleBySlug, getArticles, toSlug } from '../data/articles';
+
+const { slug } = Astro.params;
+
+
+const article = slug ? await getArticleBySlug(slug) : null;
+
+if (!article) {
+  return Astro.redirect('/404');
+}
+
+const articles = await getArticles();
+
+const formattedDate = new Date(article.created_at).toLocaleDateString('en-US', {
+  year: 'numeric', month: 'long', day: 'numeric'
+});
+
+const rawContent = article.content || '<p>Content preview for the UI version.</p>';
+
+// Add lazy loading + decoding to every in-content image (non-LCP)
+const safeContent = rawContent
+  .replace(/<img\s/gi, '<img loading="lazy" decoding="async" ')
+  // Suppress any stray h1 in body content → restyle as h2 for heading hierarchy
+  .replace(/<h1(\s[^>]*)?>/gi, '<h2$1 data-was-h1="true">')
+  .replace(/<\/h1>/gi, '</h2>');
+
+// Affiliate banner injection — inserted before the last paragraph
+const bannerHtml = `<div class="affiliate-banner" style="margin: 30px 0; text-align: center;">
+  <a href="https://www.kqzyfj.com/click-101748165-15877224" target="_top">
+    <img src="https://www.lduhtrp.net/image-101748165-15877224" width="728" height="90" alt="Special Offer" border="0" style="max-width: 100%; height: auto; border-radius: 8px;"/>
+  </a>
+</div>`;
+
+const _parts = safeContent.split('</p>');
+let processedContent: string;
+if (_parts.length < 3) {
+  // Fewer than 2 paragraphs — append banner at the end
+  processedContent = safeContent + bannerHtml;
+} else {
+  const _afterLast = _parts.pop()!;
+  const _lastPara = _parts.pop()!;
+  processedContent = _parts.join('</p>') + '</p>' + bannerHtml + _lastPara + '</p>' + _afterLast;
+}
+
+// Meta description fallback: article description → first 160 chars of stripped content
+const metaDescription = article.description
+  || article.meta_description
+  || rawContent.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+---
+<BaseLayout
+  title={article.title}
+  description={metaDescription}
+  image={article.image_url}
+  slug={article.slug}
+  type="article"
+  article={article}
+>
+  <ReadingProgress client:load />
+
+  <main id="main-content" class="w-full max-w-[700px] mx-auto px-4 sm:px-6 py-10 sm:py-14">
+
+    <nav aria-label="Breadcrumb" class="mb-8">
+      <ol class="flex flex-wrap items-center gap-1.5 text-xs font-sans text-[#6b6b6b]">
+        <li><a href="/" class="hover:text-[#1a8917] transition-colors">Home</a></li>
+        <li aria-hidden="true" class="text-[#d4d4d4]">/</li>
+        {article.category && (
+          <>
+            <li>
+              <a href={`/category/${toSlug(article.category)}`}
+                 class="hover:text-[#1a8917] transition-colors font-medium capitalize">
+                {article.category}
+              </a>
+            </li>
+            <li aria-hidden="true" class="text-[#d4d4d4]">/</li>
+          </>
+        )}
+        <li class="text-[#b3b3b3] truncate max-w-[160px] sm:max-w-[320px]" aria-current="page">
+          {article.title}
+        </li>
+      </ol>
+    </nav>
+
+    <article itemscope itemtype="https://schema.org/Article">
+
+      <header class="mb-8">
+        {article.category && (
+          <a href={`/category/${toSlug(article.category)}`}
+             class="inline-block px-3 py-1 bg-[#1a8917]/10 text-[#1a8917] text-[10px] font-bold uppercase tracking-widest rounded-full mb-5 hover:bg-[#1a8917]/20 transition-colors">
+            {article.category}
+          </a>
+        )}
+
+        <h1 itemprop="headline"
+            class="font-serif font-bold text-[28px] sm:text-[32px] text-[#242424] leading-[1.2] mb-5 tracking-tight">
+          {article.title}
+        </h1>
+
+        {article.description && (
+          <p class="text-[1.0625rem] text-[#4a4a4a] leading-[1.65] mb-6 font-sans" itemprop="description">
+            {article.description}
+          </p>
+        )}
+
+        <div class="flex items-center gap-3 pb-6 border-b border-[#e5e5e5]">
+          <div class="w-10 h-10 rounded-full bg-[#1a8917] text-white flex items-center justify-center font-bold font-sans text-sm flex-shrink-0"
+               aria-hidden="true">
+            {article.authorInitial}
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-bold font-sans text-[#242424]" itemprop="author">{article.author}</span>
+              <AuthorFollow client:load authorId="staff" />
+            </div>
+            <p class="text-xs text-[#6b6b6b] mt-0.5 font-sans">
+              <time datetime={article.created_at} itemprop="datePublished">{formattedDate}</time>
+              <span class="mx-1.5 text-[#d4d4d4]">·</span>
+              <span>{article.readTime} min read</span>
+            </p>
+          </div>
+        </div>
+      </header>
+
+      {article.image_url && (
+        <figure class="mb-10 -mx-4 sm:mx-0" itemprop="image" itemscope itemtype="https://schema.org/ImageObject">
+          {/* Explicit width/height prevents CLS; fetchpriority=high optimises LCP */}
+          <img
+            src={article.image_url}
+            alt={article.title || 'Article featured image'}
+            width="700" height="394"
+            style="width:100%;height:auto;aspect-ratio:700/394"
+            class="object-cover sm:rounded-lg shadow-sm"
+            loading="eager"
+            fetchpriority="high"
+            decoding="sync"
+            itemprop="url"
+          />
+        </figure>
+      )}
+
+      <section class="prose-solidtrader" itemprop="articleBody">
+        <div class="border-b border-[#e5e5e5] pb-6 mb-8 not-prose">
+          <p class="text-[10px] text-[#b3b3b3] mb-2 uppercase tracking-widest font-sans text-center">Sponsored</p>
+          <AdUnit slot="9639824169" format="auto" className="w-full" />
+        </div>
+        <Fragment set:html={processedContent} />
+      </section>
+
+      <footer class="mt-12 pt-8 border-t border-[#e5e5e5]">
+        <div class="border-b border-[#e5e5e5] pb-6 mb-8">
+          <p class="text-[10px] text-[#b3b3b3] mb-2 uppercase tracking-widest font-sans text-center">Sponsored</p>
+          <AdUnit slot="8041869716" format="auto" className="w-full" />
+        </div>
+        <div class="mb-10">
+          <ClapButton client:load initialCount={124} />
+        </div>
+        <RelatedPosts currentArticle={article} allArticles={articles} />
+      </footer>
+
+    </article>
+  </main>
+</BaseLayout>

@@ -1,0 +1,87 @@
+---
+// src/components/Navbar.astro
+import SearchBar from './SearchBar.jsx';
+---
+<nav aria-label="Main navigation" class="bg-white border-b border-[#e5e5e5] sticky top-0 z-50 min-h-[80px] h-auto">
+  <div class="max-w-[1192px] mx-auto px-6 py-2 flex items-center justify-between">
+
+    <a href="/" aria-label="SolidTrader home" class="flex-shrink-0 flex items-center">
+      <!--
+        Inline SVG logo — stays perfectly crisp at every scale.
+        ViewBox 0 0 460 200 → aspect ratio 2.3 : 1.
+        At CSS height 70px  → rendered width ≈ 161px.
+        At CSS height 55px  → rendered width ≈ 126px.
+      -->
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 200"
+           role="img" aria-label="SolidTrader Logo"
+           class="nav-logo">
+        <title>SolidTrader Logo</title>
+
+        <!-- ── Compass star  (centre 78, 95) ───────────────────── -->
+        <!-- Four cardinal blades — navy #1a3461 -->
+        <!-- Each blade is a thin quadrilateral: two inner-notch points
+             flanking the centre, tip at cardinal radius 57 -->
+        <polygon points="78,95  81,87  78,38  75,87"   fill="#1a3461"/><!-- N -->
+        <polygon points="78,95  86,92  135,95  86,98"  fill="#1a3461"/><!-- E -->
+        <polygon points="78,95  75,103 78,152  81,103" fill="#1a3461"/><!-- S -->
+        <polygon points="78,95  70,98  21,95   70,92"  fill="#1a3461"/><!-- W -->
+        <!-- Four diagonal blades — gold #c8922a  (radius 34) -->
+        <polygon points="78,95  81,87  102,71  86,92"  fill="#c8922a"/><!-- NE -->
+        <polygon points="78,95  86,98  102,119 81,103" fill="#c8922a"/><!-- SE -->
+        <polygon points="78,95  81,103 54,119  70,98"  fill="#c8922a"/><!-- SW -->
+        <polygon points="78,95  70,92  54,71   75,87"  fill="#c8922a"/><!-- NW -->
+        <!-- Hub: navy outer ring + gold inner dot -->
+        <circle cx="78" cy="95" r="10" fill="#1a3461"/>
+        <circle cx="78" cy="95" r="5"  fill="#c8922a"/>
+
+        <!-- ── "Solid"  (navy) ──────────────────────────────────── -->
+        <text x="155" y="96"
+              font-family="'Arial Black',Arial,sans-serif"
+              font-size="58" font-weight="900"
+              fill="#1a3461">Solid</text>
+
+        <!-- ── "Trader" row — split around the trend arrow ─────── -->
+        <!-- "Tr" in gold -->
+        <text x="155" y="161"
+              font-family="'Arial Black',Arial,sans-serif"
+              font-size="58" font-weight="900"
+              fill="#c8922a">Tr</text>
+
+        <!-- Stock-chart trend arrow:
+             zigzag from baseline level up to mid-cap height,
+             ending with a sharp arrowhead pointing upper-right -->
+        <polyline points="228,157 244,133 260,144 281,108"
+                  stroke="#c8922a" stroke-width="5.5" fill="none"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Arrowhead at (281,108) -->
+        <polygon points="281,108 269,115 274,126" fill="#c8922a"/>
+
+        <!-- "der" in gold — hardcoded start keeps it flush after the arrow -->
+        <text x="287" y="161"
+              font-family="'Arial Black',Arial,sans-serif"
+              font-size="58" font-weight="900"
+              fill="#c8922a">der</text>
+
+        <!-- ── URL tagline ────────────────────────────────────────── -->
+        <text x="265" y="190"
+              font-family="Arial,Helvetica,sans-serif"
+              font-size="15" fill="#5a7ba8"
+              text-anchor="middle" letter-spacing="1.5">www.solidtrader.biz</text>
+      </svg>
+    </a>
+
+    <div class="hidden sm:flex items-center">
+      <SearchBar client:load />
+    </div>
+
+    <ul class="flex items-center gap-6 list-none m-0 p-0" role="list">
+      <li><a href="/"                              class="hidden sm:inline-block text-sm font-sans text-[#6b6b6b] hover:text-[#242424] transition-colors">Home</a></li>
+      <li><a href="/category/live-airdrops"        class="hidden md:inline-block text-sm font-sans text-[#6b6b6b] hover:text-[#242424] transition-colors whitespace-nowrap">Live Airdrops</a></li>
+      <li><a href="/category/testnets-free"        class="hidden md:inline-block text-sm font-sans text-[#6b6b6b] hover:text-[#242424] transition-colors whitespace-nowrap">Testnets</a></li>
+      <li><a href="/category/alpha-strategies"     class="hidden lg:inline-block text-sm font-sans text-[#6b6b6b] hover:text-[#242424] transition-colors whitespace-nowrap">Alpha</a></li>
+      <li><a href="/about"                         class="hidden sm:inline-block text-sm font-sans text-[#6b6b6b] hover:text-[#242424] transition-colors">About</a></li>
+      <li><a href="/contact"                       class="hidden sm:inline-block text-sm font-sans text-[#6b6b6b] hover:text-[#242424] transition-colors">Contact</a></li>
+    </ul>
+
+  </div>
+</nav>

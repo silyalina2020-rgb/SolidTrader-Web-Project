@@ -1,0 +1,94 @@
+---
+import '../../styles/global.css';
+interface Props {
+  title: string;
+  active: string;
+}
+const { title, active } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <meta name="robots" content="noindex, nofollow" />
+</head>
+<body class="bg-[#f0f0f1] font-[Inter,sans-serif] min-h-screen">
+
+  <div class="flex min-h-screen relative">
+    
+    <!-- Sidebar -->
+    <aside class="w-[200px] md:w-[240px] bg-[#1d2327] flex-shrink-0 flex flex-col 
+                   sticky top-0 h-screen overflow-y-auto border-r border-[#c3c4c7] z-50">
+      
+      <!-- Logo -->
+      <div class="px-5 py-4 flex items-center gap-2">
+        <a href="/" target="_blank"
+           class="font-semibold text-[1.2rem] text-white hover:text-[#72aee6] transition-colors"
+           style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;">
+           SolidTrader
+        </a>
+      </div>
+
+      <!-- Nav links -->
+      <nav class="flex-1 mt-2 space-y-0.5">
+        {[
+          { href: '/admin', label: 'Dashboard', key: 'dashboard', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
+          { href: '/admin/messages', label: 'Messages', key: 'messages', icon: 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z' },
+          { href: '/admin/new', label: 'New Post', key: 'new', icon: 'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z' },
+          { href: '/', label: 'Visit Site', key: 'site', icon: 'M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14' },
+        ].map(link => (
+          <a 
+            href={link.href}
+            target={link.key === 'site' ? '_blank' : undefined}
+            class={`flex items-center gap-3 px-4 py-2.5 text-[14px] 
+                    font-sans transition-colors group
+                    ${active === link.key 
+                      ? 'bg-[#2271b1] text-white font-semibold' 
+                      : 'text-[#c3c4c7] hover:bg-[#2c3338] hover:text-[#72aee6]'}`}
+          >
+            <svg class={`w-5 h-5 flex-shrink-0 transition-colors ${active === link.key ? 'text-white' : 'text-[#a7aaad] group-hover:text-[#72aee6]'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={link.icon}/>
+            </svg>
+            {link.label}
+          </a>
+        ))}
+      </nav>
+
+      <!-- User info + logout -->
+      <div class="px-2 py-4 border-t border-[#ffffff10] mt-auto">
+        <div class="px-4 py-2 flex items-center gap-3 mb-2">
+          <div class="w-8 h-8 rounded-full bg-[#3c434a] flex items-center justify-center text-white text-xs font-bold border border-[#a7aaad]">
+            ST
+          </div>
+          <div class="overflow-hidden">
+            <p class="text-[13px] text-[#f0f0f1] font-sans truncate font-medium">Admin</p>
+          </div>
+        </div>
+        <form method="POST" action="/api/auth/logout">
+          <button type="submit"
+            class="w-full flex items-center gap-2 px-4 py-2 text-[13px] text-[#a7aaad] hover:text-[#f86368] hover:bg-[#2c3338] transition-colors rounded font-sans">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+            </svg>
+            Sign out
+          </button>
+        </form>
+      </div>
+
+    </aside>
+
+    <!-- Main content -->
+    <main class="flex-1 min-w-0 bg-[#f0f0f1] relative">
+      <div class="max-w-[1024px] mx-auto w-full px-4 md:px-6 py-6">
+        <slot />
+      </div>
+    </main>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,87 @@
+---
+// src/components/RelatedPosts.astro
+// Related posts — scored by shared category (+2) and shared tags (+1).
+import type { Article } from '../data/articles';
+import { toSlug } from '../data/articles';
+
+interface Props {
+  currentArticle: Article;
+  allArticles:    Article[];
+  limit?:         number;
+}
+
+const { currentArticle, allArticles, limit = 3 } = Astro.props;
+
+// Relevance scoring — category match beats tag match so results stay on-topic
+const scored = allArticles
+  .filter(a => a.id !== currentArticle.id)
+  .map(a => {
+    let score = 0;
+    if (a.category === currentArticle.category) score += 2;
+    const sharedTags = (a.tags ?? []).filter(t =>
+      (currentArticle.tags ?? []).includes(t)
+    );
+    score += sharedTags.length;
+    return { article: a, score };
+  })
+  .filter(({ score }) => score > 0)
+  .sort((a, b) => b.score - a.score)
+  .slice(0, limit)
+  .map(({ article }) => article);
+
+// Fallback: most-recent posts when nothing shares a category or tag
+const related: Article[] = scored.length > 0
+  ? scored
+  : allArticles.filter(a => a.id !== currentArticle.id).slice(0, limit);
+
+const categorySlug = toSlug(currentArticle.category ?? '');
+---
+
+{related.length > 0 && (
+  <section aria-labelledby="related-heading" class="border-t border-[#e5e5e5] pt-10 mt-4">
+    <h2 id="related-heading" class="font-serif font-bold text-xl text-[#242424] mb-6">
+      More in&nbsp;
+      <a href={`/category/${categorySlug}`}
+         class="text-[#1a8917] hover:underline transition-colors">
+        {currentArticle.category}
+      </a>
+    </h2>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+      {related.map(article => (
+        <a href={`/${article.slug}`}
+           aria-label={`Read: ${article.title}`}
+           class="group block">
+
+          {article.image_url && (
+            <img
+              src={article.image_url}
+              alt=""
+              aria-hidden="true"
+              width="300" height="128"
+              class="w-full h-32 object-cover rounded-sm mb-3"
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+
+          {article.category && (
+            <p class="text-xs text-[#1a8917] font-semibold uppercase tracking-wider mb-1">
+              {article.category}
+            </p>
+          )}
+
+          <p class="text-sm font-bold font-serif text-[#242424] leading-snug
+                     line-clamp-2 group-hover:text-[#1a8917] transition-colors">
+            {article.title}
+          </p>
+
+          <p class="text-xs text-[#b3b3b3] mt-2 font-sans">
+            {article.readTime} min read
+          </p>
+
+        </a>
+      ))}
+    </div>
+  </section>
+)}

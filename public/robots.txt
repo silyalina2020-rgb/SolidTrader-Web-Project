@@ -1,0 +1,25 @@
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Yandexbot
+User-agent: Baidubot
+User-agent: DuckDuckBot
+Allow: /
+Disallow: /admin
+Disallow: /api
+Disallow: /dashboard
+Disallow: /_next
+Disallow: /studio
+Disallow: /private
+
+User-agent: *
+Disallow: /admin
+Disallow: /api
+Disallow: /dashboard
+Disallow: /_next
+Disallow: /studio
+Disallow: /private
+
+Sitemap: https://www.solidtrader.biz/sitemap.xml

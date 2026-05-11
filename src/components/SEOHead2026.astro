@@ -1,0 +1,283 @@
+---
+/**
+ * Enhanced SEOHead Component - Production Ready
+ * Implements Google 2026 SEO best practices:
+ * - NewsArticle, NewsMediaOrganization, WebSite, BreadcrumbList schemas
+ * - Open Graph and Twitter Card tags
+ * - E-E-A-T signals
+ * - Core Web Vitals optimization
+ * - Google Search enhancements
+ */
+
+import {
+  generateNewsArticleSchema,
+  generateOrganizationSchema,
+  generateWebSiteSchema,
+  generateBreadcrumbSchema,
+  generateFAQSchema,
+  generateOpenGraphTags,
+  generateTwitterCardTags,
+  truncateText,
+} from "../lib/seo";
+
+export interface Props {
+  title?: string;
+  description?: string;
+  canonicalUrl?: string;
+  image?: string;
+  imageAlt?: string;
+  author?: string;
+  authorSlug?: string;
+  publishedDate?: string;
+  modifiedDate?: string;
+  articleContent?: string;
+  category?: string;
+  tags?: string[];
+  focusKeyword?: string;
+  isArticle?: boolean;
+  isHomepage?: boolean;
+  breadcrumbs?: Array<{ name: string; url: string }>;
+  noindex?: boolean;
+  nofollow?: boolean;
+  robots?: string;
+}
+
+const {
+  title = "SolidTrader - Your Trusted Source for Real-Time Crypto News",
+  description = "Your Trusted Source for Real-Time Crypto News, Forex Market Insights, and Expert Trading Strategies",
+  canonicalUrl = "https://www.solidtrader.biz",
+  image = "https://www.solidtrader.biz/og-image.png",
+  imageAlt = "SolidTrader - Crypto News & Trading Insights",
+  author,
+  authorSlug,
+  publishedDate,
+  modifiedDate,
+  articleContent,
+  category,
+  tags = [],
+  focusKeyword,
+  isArticle = false,
+  isHomepage = false,
+  breadcrumbs = [],
+  noindex = false,
+  nofollow = false,
+  robots: customRobots,
+} = Astro.props as Props;
+
+// Generate robots meta tag
+const robots =
+  customRobots ||
+  [
+    !noindex ? "index" : "noindex",
+    !nofollow ? "follow" : "nofollow",
+    "max-snippet:-1",
+    "max-image-preview:large",
+    "max-video-preview:-1",
+  ].join(", ");
+
+// Truncate for safety
+const metaTitle = truncateText(title, 60);
+const metaDescription = truncateText(description, 155);
+---
+
+<!-- ==================== ESSENTIAL META TAGS ==================== -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content={metaDescription} />
+<meta name="robots" content={robots} />
+<meta name="language" content="English" />
+<meta name="revisit-after" content="7 days" />
+
+<!-- Canonical URL (prevents duplicate content) -->
+<link rel="canonical" href={canonicalUrl} />
+
+<!-- ==================== STRUCTURED LINKS ==================== -->
+<link rel="home" href="https://www.solidtrader.biz" />
+<link rel="alternate" hreflang="en-US" href="https://www.solidtrader.biz" />
+<link rel="alternate" hreflang="en" href="https://www.solidtrader.biz" />
+
+<!-- ==================== OPEN GRAPH (Facebook/LinkedIn) ==================== -->
+{
+  (() => {
+    const ogTags = generateOpenGraphTags(
+      {
+        title,
+        description,
+        image,
+        imageAlt,
+        slug: canonicalUrl.split("/").pop() || "home",
+        author,
+        category,
+        tags,
+        datePublished: publishedDate || new Date().toISOString(),
+        dateModified: modifiedDate,
+      },
+      {
+        siteUrl: "https://www.solidtrader.biz",
+        siteName: "SolidTrader",
+        siteDescription: description,
+        twitterHandle: "@SolidTrader",
+        locale: "en_US",
+        language: "en",
+      }
+    );
+
+    return Object.entries(ogTags)
+      .filter(([, value]) => value)
+      .map(([name, content]) => (
+        <meta property={name} content={String(content)} />
+      ));
+  })()
+}
+
+<!-- ==================== TWITTER CARD ==================== -->
+{
+  (() => {
+    const twitterTags = generateTwitterCardTags(
+      {
+        title,
+        description,
+        image,
+        imageAlt,
+        slug: canonicalUrl.split("/").pop() || "home",
+        author,
+      },
+      {
+        siteUrl: "https://www.solidtrader.biz",
+        siteName: "SolidTrader",
+        siteDescription: description,
+        twitterHandle: "@SolidTrader",
+        locale: "en_US",
+        language: "en",
+      }
+    );
+
+    return Object.entries(twitterTags).map(([name, content]) => (
+      <meta name={name} content={String(content)} />
+    ));
+  })()
+}
+
+<!-- ==================== STRUCTURED DATA (JSON-LD) ==================== -->
+
+<!-- Organization Schema -->
+<script type="application/ld+json" set:html={generateOrganizationSchema()} />
+
+<!-- Website Schema with Search Action -->
+{
+  isHomepage && (
+    <script
+      type="application/ld+json"
+      set:html={generateWebSiteSchema({
+        siteUrl: "https://www.solidtrader.biz",
+        siteName: "SolidTrader",
+        siteDescription: description,
+        twitterHandle: "@SolidTrader",
+        language: "en",
+        locale: "en_US",
+      })}
+    />
+  )
+}
+
+<!-- NewsArticle Schema -->
+{
+  isArticle && publishedDate && (
+    <script
+      type="application/ld+json"
+      set:html={generateNewsArticleSchema(
+        {
+          title,
+          description,
+          image,
+          imageAlt,
+          author,
+          authorSlug,
+          datePublished: publishedDate,
+          dateModified: modifiedDate || publishedDate,
+          slug: canonicalUrl.split("/").pop() || "article",
+          category,
+          tags,
+          focusKeyword,
+          content: articleContent,
+        },
+        {
+          siteUrl: "https://www.solidtrader.biz",
+          siteName: "SolidTrader",
+          siteDescription: description,
+          language: "en",
+          locale: "en_US",
+        }
+      )}
+    />
+  )
+}
+
+<!-- Breadcrumb Schema -->
+{
+  breadcrumbs && breadcrumbs.length > 0 && (
+    <script
+      type="application/ld+json"
+      set:html={generateBreadcrumbSchema(breadcrumbs)}
+    />
+  )
+}
+
+<!-- FAQ Schema - Auto-extracted from article content -->
+{
+  isArticle &&
+    articleContent && (
+      <>
+        {(() => {
+          const faqSchema = generateFAQSchema(
+            {
+              title,
+              description,
+              slug: "",
+              datePublished: publishedDate || new Date().toISOString(),
+            },
+            articleContent
+          );
+          if (faqSchema) {
+            return (
+              <script type="application/ld+json" set:html={faqSchema} />
+            );
+          }
+        })()}
+      </>
+    )
+}
+
+<!-- ==================== VERIFICATION & TECHNICAL ==================== -->
+<!-- Google Search Console -->
+<meta name="google-site-verification" content="YOUR_GOOGLE_VERIFICATION_CODE" />
+
+<!-- Microsoft / Bing -->
+<meta name="msvalidate.01" content="YOUR_BING_VERIFICATION_CODE" />
+
+<!-- ==================== PERFORMANCE & PRELOAD ==================== -->
+<!-- Preconnect to external services -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://www.googletagmanager.com" />
+<link rel="preconnect" href="https://www.google-analytics.com" />
+
+<!-- DNS Prefetch -->
+<link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+<link rel="dns-prefetch" href="https://www.google-analytics.com" />
+
+<!-- ==================== SECURITY ==================== -->
+<meta
+  http-equiv="Content-Security-Policy"
+  content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com;"
+/>
+<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+<meta name="format-detection" content="telephone=no" />
+
+<!-- ==================== FAVICON ==================== -->
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=5" />
+<link rel="shortcut icon" href="/favicon.png?v=5" />
+
+<!-- ==================== PWA / MANIFEST ==================== -->
+<link rel="manifest" href="/site.webmanifest" />
+<meta name="theme-color" content="#1B48EA" />

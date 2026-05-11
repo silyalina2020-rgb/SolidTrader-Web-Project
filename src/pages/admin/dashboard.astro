@@ -1,0 +1,31 @@
+---
+import AdminLayout from '../../components/admin/AdminLayout.astro';
+import StatsBar from '../../components/admin/StatsBar.astro';
+import PostsTable from '../../components/admin/PostsTable.astro';
+import { getArticles } from '../../data/articles';
+
+// UI ONLY: Use mock data instead of database
+const safePosts = await getArticles();
+---
+
+<AdminLayout title="Legacy Dashboard | SolidTrader Admin" active="dashboard">
+  <div class="mb-10">
+    <h1 class="text-3xl font-bold text-[#242424] font-sans tracking-tight">Legacy Dashboard</h1>
+    <p class="mt-2 text-sm text-[#6b6b6b]">This page remains for backwards-compatibility and quick access. Use <a href="/admin" class="text-[#1a8917] underline">/admin</a> for the newest interface.</p>
+  </div>
+
+  <div class="mb-8 flex flex-wrap gap-3">
+    <a href="/admin" class="px-4 py-3 rounded-lg bg-[#1a8917] text-white hover:bg-[#157013]">Go to new dashboard</a>
+    <a href="/admin/new" class="px-4 py-3 rounded-lg bg-[#2271b1] text-white hover:bg-[#135e96]">Create new article</a>
+  </div>
+
+  <StatsBar
+    totalPosts={safePosts.length}
+    totalCategories={[...new Set(safePosts.map(p => p.category).filter(Boolean))].length}
+    latestPost={safePosts[0] ?? null}
+  />
+
+  <div class="mt-10">
+    <PostsTable posts={safePosts} />
+  </div>
+</AdminLayout>

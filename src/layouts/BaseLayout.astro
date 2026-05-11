@@ -1,0 +1,131 @@
+---
+// src/layouts/BaseLayout.astro
+import '../styles/global.css';
+import Navbar from '../components/Navbar.astro';
+import SEOHead from '../components/SEOHead.astro';
+import GA4Analytics from '../components/GA4Analytics.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  slug?: string;
+  type?: 'website' | 'article';
+  article?: any;
+  canonicalUrl?: string;
+}
+
+const { title, description, image, slug, article, canonicalUrl } = Astro.props;
+const siteName = 'SolidTrader';
+const siteUrl = Astro.site || 'https://www.solidtrader.biz';
+const canonicalURL = article?.canonical_url || new URL(slug ?? '', siteUrl).toString();
+
+// Don't double-append site name when the title already contains it
+const displayTitle = article?.seo_title
+  || (title.includes(siteName) ? title : `${title} | ${siteName}`);
+const displayDesc = article?.meta_description || description || `Read the latest news and insights on SolidTrader — your source for cryptocurrency, forex and trading analysis.`;
+const keywordsArray = article?.focus_keyword ? [article.focus_keyword, ...(article.secondary_keywords || [])] : [];
+const displayKeywords = keywordsArray.join(', ');
+
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": siteUrl
+    },
+    ...(slug ? [{
+      "@type": "ListItem",
+      "position": 2,
+      "name": title,
+      "item": canonicalURL.toString()
+    }] : [])
+  ]
+};
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="google-site-verification" content="MlpJw8l5mkg-C4UXpSfP0IkEJIVeI5Dc4jloEQBhyRA" />
+  <meta name="trustpilot-one-time-domain-verification-id" content="1dd67868-94a4-4818-8358-a7751c43020b" />
+  
+  <SEOHead
+    title={displayTitle}
+    description={displayDesc}
+    slug={slug || ''}
+    category={article?.category || ''}
+    image={article?.og_image || image || 'https://www.solidtrader.biz/logo.png'}
+    publishedAt={article?.created_at}
+    updatedAt={article?.updated_at || article?.created_at}
+    keywords={displayKeywords}
+    robots={article?.robots || "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"}
+    ogTitle={article?.og_title}
+    ogDescription={article?.og_description}
+    canonicalUrl={canonicalUrl || article?.canonical_url}
+    schemaType={article?.schema_type}
+    customJsonLd={article?.json_ld}
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
+  <link rel="preconnect" href="https://googleads.g.doubleclick.net" crossorigin />
+  
+  <!-- Favicon (provided) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=5" />
+  <link rel="shortcut icon" href="/favicon.png?v=5" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="manifest" href="/site.webmanifest?v=5" />
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+
+  <!-- Google Analytics -->
+  <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-RVDDGQTPG7"></script>
+  <script is:inline>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-RVDDGQTPG7');
+  </script>
+
+  <!-- Google AdSense -->
+  <script is:inline async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4546643342940027" crossorigin="anonymous"></script>
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://www2.0zz0.com" />
+</head>
+<body class="bg-[#faf9f7] text-[#242424] antialiased">
+  <Navbar />
+  <slot />
+  <footer class="border-t border-[#e5e5e5] bg-white mt-12">
+    <div class="max-w-[1192px] mx-auto px-6 py-6">
+      <!-- Mission + links row -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <p class="font-sans text-[12px] text-[#6b6b6b] max-w-sm leading-relaxed">
+          <span class="font-semibold text-[#242424]">SolidTrader:</span> Your premier source for exclusive crypto airdrops and professional trading intelligence.
+        </p>
+        <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <a href="/"               class="font-sans text-[12px] text-[#6b6b6b] hover:text-[#242424] transition-colors">Home</a>
+          <a href="/category/live-airdrops" class="font-sans text-[12px] text-[#6b6b6b] hover:text-[#242424] transition-colors">Airdrops</a>
+          <a href="/about"          class="font-sans text-[12px] text-[#6b6b6b] hover:text-[#242424] transition-colors">About</a>
+          <a href="/contact"        class="font-sans text-[12px] text-[#6b6b6b] hover:text-[#242424] transition-colors">Contact</a>
+          <a href="/privacy-policy" class="font-sans text-[12px] text-[#6b6b6b] hover:text-[#242424] transition-colors">Privacy Policy</a>
+          <a href="/terms"          class="font-sans text-[12px] text-[#6b6b6b] hover:text-[#242424] transition-colors">Terms</a>
+        </nav>
+      </div>
+      <!-- Copyright -->
+      <p class="font-sans text-[11px] text-[#b3b3b3] mt-4 border-t border-[#f2f2f2] pt-4">
+        &copy; {new Date().getFullYear()} SolidTrader. All rights reserved. Content is for informational purposes only and does not constitute financial advice.
+      </p>
+    </div>
+  </footer>
+  <GA4Analytics />
+</body>
+</html>
+

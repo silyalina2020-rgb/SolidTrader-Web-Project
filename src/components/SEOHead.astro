@@ -1,0 +1,181 @@
+---
+export interface Props {
+  title: string;
+  description: string;
+  slug: string;
+  category: string;
+  image?: string;
+  publishedAt?: string;
+  updatedAt?: string;
+  keywords?: string;
+  robots?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  canonicalUrl?: string;
+  schemaType?: string;
+  customJsonLd?: any;
+}
+
+const {
+  title = '',
+  description = '',
+  slug = '',
+  category = '',
+  image = 'https://www.solidtrader.biz/favicon.png',
+  publishedAt,
+  updatedAt,
+  keywords = '',
+  robots = 'index, follow',
+  ogTitle,
+  ogDescription,
+  canonicalUrl,
+  schemaType = 'NewsArticle',
+  customJsonLd,
+} = Astro.props;
+
+const siteUrl = 'https://www.solidtrader.biz';
+
+// Articles always live at /{slug}, never /category/slug
+const finalCanonicalUrl = canonicalUrl || (slug ? `${siteUrl}/${slug}` : siteUrl);
+
+// Enforce 60-char title cap for <title> tag; keep full title for OG
+const truncateTitle = (t: string, max = 60) =>
+  t.length <= max ? t : t.slice(0, max - 1).replace(/\s+\S*$/, '') + '…';
+
+const displayTitle       = truncateTitle(title);
+const displayDescription = description?.slice(0, 160) || '';
+
+const displayOgTitle       = ogTitle || title; // OG can be longer
+const displayOgDescription = ogDescription || displayDescription;
+
+// Determine og:type — only article pages have publishedAt
+const ogType = publishedAt ? 'article' : 'website';
+
+// ── Article / page schema ────────────────────────────────────────────────────
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": schemaType || "NewsArticle",
+  "headline": title,
+  "image": [image],
+  "datePublished": publishedAt || new Date().toISOString(),
+  "dateModified": updatedAt || publishedAt || new Date().toISOString(),
+  "author": [{
+    "@type": "Organization",
+    "name": "SolidTrader Staff",
+    "url": siteUrl
+  }],
+  "publisher": {
+    "@type": "Organization",
+    "name": "SolidTrader",
+    "logo": { "@type": "ImageObject", "url": `${siteUrl}/favicon.png` }
+  },
+  "url": finalCanonicalUrl,
+  "keywords": keywords,
+  "articleSection": category
+};
+
+// ── Organization schema (every page) ────────────────────────────────────────
+const orgSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "SolidTrader",
+  "url": siteUrl,
+  "logo": { "@type": "ImageObject", "url": `${siteUrl}/favicon.png` },
+  "sameAs": [
+    "https://x.com/solidtraderr",
+    "https://t.me/solidtraderss",
+    "https://web.facebook.com/solidtraderr"
+  ]
+};
+
+// ── WebSite + SiteNavigationElement (non-article pages only) ────────────────
+const navCategories = [
+  { name: "Cryptocurrency News", url: `${siteUrl}/category/cryptocurrency` },
+  { name: "Forex",               url: `${siteUrl}/category/forex` },
+  { name: "Trading Strategies",  url: `${siteUrl}/category/trading-strategies` },
+  { name: "Market Analysis",     url: `${siteUrl}/category/market-analysis` },
+  { name: "Bitcoin News",        url: `${siteUrl}/category/bitcoin-news` },
+  { name: "Altcoins",            url: `${siteUrl}/category/altcoins` },
+  { name: "Hot Airdrops",        url: `${siteUrl}/category/hot-airdrops` },
+];
+
+// ItemList for homepage Sitelinks (only when slug is empty = homepage)
+const itemListSchema = (!publishedAt && !slug) ? {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "SolidTrader Topics",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Cryptocurrency",     "url": `${siteUrl}/category/cryptocurrency`     },
+    { "@type": "ListItem", "position": 2, "name": "Forex",              "url": `${siteUrl}/category/forex`              },
+    { "@type": "ListItem", "position": 3, "name": "Trading Strategies", "url": `${siteUrl}/category/trading-strategies` },
+    { "@type": "ListItem", "position": 4, "name": "Market Analysis",    "url": `${siteUrl}/category/market-analysis`    },
+    { "@type": "ListItem", "position": 5, "name": "Bitcoin News",       "url": `${siteUrl}/category/bitcoin-news`       },
+    { "@type": "ListItem", "position": 6, "name": "Altcoins",           "url": `${siteUrl}/category/altcoins`           },
+    { "@type": "ListItem", "position": 7, "name": "Hot Airdrops",       "url": `${siteUrl}/category/hot-airdrops`       },
+  ]
+} : null;
+
+const websiteSchema = !publishedAt ? {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "SolidTrader",
+  "url": siteUrl,
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": { "@type": "EntryPoint", "urlTemplate": `${siteUrl}/?q={search_term_string}` },
+    "query-input": "required name=search_term_string"
+  },
+  "hasPart": navCategories.map(c => ({
+    "@type": "SiteNavigationElement",
+    "name": c.name,
+    "url":  c.url
+  }))
+} : null;
+---
+
+<title>{displayTitle}</title>
+<meta name="description" content={displayDescription} />
+<meta name="keywords" content={keywords || 'crypto, trading, finance, blockchain, bitcoin, investment'} />
+<meta name="author" content="SolidTrader Staff" />
+<link rel="canonical" href={finalCanonicalUrl} />
+<meta name="robots" content={robots} />
+
+<!-- RSS Auto-Discovery -->
+<link rel="alternate" type="application/rss+xml" title="SolidTrader Feed" href="/rss.xml" />
+
+<!-- Open Graph -->
+<meta property="og:title" content={displayOgTitle} />
+<meta property="og:description" content={displayOgDescription} />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:type" content={ogType} />
+<meta property="og:url" content={finalCanonicalUrl} />
+<meta property="og:site_name" content="SolidTrader" />
+{publishedAt && <meta property="article:published_time" content={publishedAt} />}
+{updatedAt && <meta property="article:modified_time" content={updatedAt} />}
+{category && <meta property="article:section" content={category} />}
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@SolidTrader" />
+<meta name="twitter:creator" content="@SolidTrader" />
+<meta name="twitter:title" content={displayOgTitle} />
+<meta name="twitter:description" content={displayOgDescription} />
+<meta name="twitter:image" content={image} />
+
+<!-- JSON-LD: Article or page schema -->
+<script type="application/ld+json" is:inline set:html={customJsonLd ? JSON.stringify(customJsonLd) : JSON.stringify(articleSchema)} />
+
+<!-- JSON-LD: Organization (every page) -->
+<script type="application/ld+json" is:inline set:html={JSON.stringify(orgSchema)} />
+
+<!-- JSON-LD: WebSite + SiteNavigationElement (non-article pages) -->
+{websiteSchema && (
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(websiteSchema)} />
+)}
+
+<!-- JSON-LD: ItemList for homepage Sitelinks -->
+{itemListSchema && (
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(itemListSchema)} />
+)}

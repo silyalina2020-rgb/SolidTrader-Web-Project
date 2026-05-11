@@ -1,0 +1,61 @@
+---
+import AdminLayout from '../../../components/admin/AdminLayout.astro';
+import PostEditor from '../../../components/admin/PostEditor.jsx';
+import { topics } from '../../../data/articles';
+import { getSupabaseAdmin } from '../../../lib/supabase';
+
+const supabaseAdmin = getSupabaseAdmin();
+const { id } = Astro.params;
+
+// Prevent stale cached admin page if user navigates back/forward
+Astro.response.headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+Astro.response.headers.set('Expires', '0');
+
+// Fetch the specific post to edit from database
+const { data: post, error: fetchError } = await supabaseAdmin
+  .from('posts')
+  .select('*')
+  .eq('id', id)
+  .single();
+
+if (fetchError || !post) {
+  return Astro.redirect('/admin?error=notfound');
+}
+
+// Get all unique categories currently in use for the category selector
+const { data: existingPosts } = (await supabaseAdmin
+  .from('posts')
+  .select('category')) as any;
+
+const dbCategories: string[] = [...new Set((existingPosts ?? [])
+  .map((p: { category?: string }) => p.category)
+  .filter(Boolean) as string[])
+];
+
+const categories: string[] = [...new Set([...topics, ...dbCategories])].sort();
+---
+<AdminLayout title={`Edit: ${post.title} — SolidTrader Admin`} active="posts">
+  <div class="mb-10">
+    <div class="flex items-center gap-2 mb-2">
+      <a href="/admin" class="text-xs font-bold text-[#1a8917] uppercase tracking-widest hover:underline">
+        Dashboard
+      </a>
+      <svg class="w-3 h-3 text-[#b3b3b3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
+      </svg>
+      <span class="text-xs font-bold text-[#b3b3b3] uppercase tracking-widest text-ellipsis overflow-hidden whitespace-nowrap max-w-[200px]">
+        {post.title}
+      </span>
+    </div>
+    <h1 class="text-3xl font-bold text-[#242424] font-sans tracking-tight">Edit Article</h1>
+  </div>
+
+  <PostEditor
+    client:load
+    mode="edit"
+    post={post}
+    categories={categories as any}
+    action={`/admin/edit/${id}`}
+    session={null}
+  />
+</AdminLayout>

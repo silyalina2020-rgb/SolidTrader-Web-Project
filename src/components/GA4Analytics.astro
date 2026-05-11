@@ -1,0 +1,207 @@
+---
+/**
+ * GA4 Analytics Component
+ * Production-ready Google Analytics 4 implementation with consent mode
+ * 2026 Best practices: GDPR compliance, consent-driven tracking
+ *
+ * To use, add to BaseLayout.astro:
+ * <GA4Analytics />
+ */
+
+import { GA4_CONFIG, getGA4ScriptTags } from "../lib/analytics";
+
+const measurementId =
+  import.meta.env.PUBLIC_GA_MEASUREMENT_ID || "G-XXXXXXXXXX";
+const isDev = import.meta.env.DEV;
+
+// Only render in production or if explicitly enabled
+const shouldRender = !isDev || import.meta.env.PUBLIC_GA_DEBUG === "true";
+---
+
+{
+  shouldRender && (
+    <>
+      <!-- Google Analytics 4 Script -->
+      <script async src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
+      ></script>
+
+      <!-- GA4 Configuration Script -->
+      <script is:inline define:vars={{ measurementId }}>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          dataLayer.push(arguments);
+        }
+        gtag("js", new Date());
+
+        // Initialize with consent mode for GDPR compliance
+        gtag("consent", "default", {
+          analytics_storage: "denied",
+          ad_storage: "denied",
+          ad_user_data: "denied",
+          ad_personalization: "denied",
+        });
+
+        // GA4 configuration
+        gtag("config", measurementId, {
+          page_path: window.location.pathname,
+          page_title: document.title,
+          anonymize_ip: true,
+          cookie_flags: "SameSite=None;Secure",
+        });
+
+        // Check for existing consent preference
+        if (localStorage.getItem("analytics-consent") === "granted") {
+          gtag("consent", "update", {
+            analytics_storage: "granted",
+            ad_storage: "granted",
+            ad_user_data: "granted",
+            ad_personalization: "granted",
+          });
+        }
+      </script>
+
+      <!-- Consent Banner -->
+      <div
+        id="consent-banner"
+        class="fixed bottom-0 left-0 right-0 bg-gray-900 text-white p-4 z-50 shadow-lg"
+        style="display: var(--consent-banner-display, none);"
+        role="region"
+        aria-label="Cookie consent banner"
+      >
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex-1">
+            <p class="text-sm">
+              We use analytics to understand how you use our site and improve
+              your experience. By continuing, you agree to our use of cookies
+              and analytics.
+              <a
+                href="/privacy-policy"
+                class="underline hover:text-gray-200"
+              >
+                Learn more
+              </a>
+            </p>
+          </div>
+          <div class="flex gap-3 flex-shrink-0">
+            <button
+              id="consent-deny"
+              class="px-4 py-2 text-sm font-medium rounded border border-white hover:bg-gray-800 transition"
+            >
+              Decline
+            </button>
+            <button
+              id="consent-accept"
+              class="px-4 py-2 text-sm font-medium bg-blue-600 rounded hover:bg-blue-700 transition"
+            >
+              Accept
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Consent Manager Script -->
+      <script is:inline>
+        // Only show banner if consent hasn't been set
+        function initConsentBanner() {
+          const banner = document.getElementById("consent-banner");
+          const consentPreference =
+            localStorage.getItem("analytics-consent");
+
+          if (!consentPreference && banner) {
+            banner.style.setProperty("--consent-banner-display", "block");
+          }
+
+          // Accept button
+          document
+            .getElementById("consent-accept")
+            ?.addEventListener("click", () => {
+              localStorage.setItem("analytics-consent", "granted");
+              if (window.gtag) {
+                gtag("consent", "update", {
+                  analytics_storage: "granted",
+                  ad_storage: "granted",
+                  ad_user_data: "granted",
+                  ad_personalization: "granted",
+                });
+              }
+              banner.style.setProperty("--consent-banner-display", "none");
+              // Track consent acceptance
+              if (window.gtag) {
+                gtag("event", "consent_accepted");
+              }
+            });
+
+          // Deny button
+          document
+            .getElementById("consent-deny")
+            ?.addEventListener("click", () => {
+              localStorage.setItem("analytics-consent", "denied");
+              banner.style.setProperty("--consent-banner-display", "none");
+              if (window.gtag) {
+                gtag("event", "consent_denied");
+              }
+            });
+        }
+
+        // Initialize when DOM is ready
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", initConsentBanner);
+        } else {
+          initConsentBanner();
+        }
+      </script>
+
+      <!-- Enhanced user tracking -->
+      <script is:inline>
+        // Track page visibility for user engagement
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) {
+            // User left the page
+            if (window.gtag && localStorage.getItem("analytics-consent") === "granted") {
+              gtag("event", "page_leave", {
+                page_path: window.location.pathname,
+                time: new Date().toISOString(),
+              });
+            }
+          }
+        });
+
+        // Track outbound links
+        document.addEventListener("click", (e) => {
+          const link = e.target.closest("a[href]");
+          if (
+            link &&
+            link.hostname !== window.location.hostname &&
+            link.target !== "_self"
+          ) {
+            if (window.gtag && localStorage.getItem("analytics-consent") === "granted") {
+              gtag("event", "outbound_link", {
+                destination_url: link.href,
+                link_text: link.textContent,
+              });
+            }
+          }
+        });
+
+        // Track search queries
+        const searchParams = new URLSearchParams(window.location.search);
+        if (searchParams.has("q")) {
+          if (window.gtag && localStorage.getItem("analytics-consent") === "granted") {
+            gtag("event", "search", {
+              search_term: searchParams.get("q"),
+            });
+          }
+        }
+      </script>
+    </>
+  )
+}
+
+<style>
+  @media (max-width: 640px) {
+    #consent-banner {
+      font-size: 14px;
+      padding: 12px 16px;
+    }
+  }
+</style>

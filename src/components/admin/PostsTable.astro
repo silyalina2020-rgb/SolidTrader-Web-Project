@@ -1,0 +1,147 @@
+---
+import { formatDate, truncate } from '../../lib/helpers';
+const { posts } = Astro.props;
+---
+<div class="bg-white border border-[#e5e5e5] rounded-xl overflow-hidden">
+  
+  <!-- Table header -->
+  <div class="px-6 py-4 border-b border-[#e5e5e5] flex items-center 
+               justify-between">
+    <h2 class="text-sm font-bold text-[#242424] font-sans">All Posts</h2>
+    <span class="text-xs text-[#6b6b6b] font-sans bg-[#f2f2f2] 
+                  px-3 py-1 rounded-full">
+      {posts.length} posts
+    </span>
+  </div>
+
+  {posts.length === 0 ? (
+    <div class="py-20 text-center">
+      <p class="text-[#6b6b6b] font-sans text-sm">No posts yet.</p>
+      <a href="/admin/new" 
+         class="text-[#1a8917] text-sm font-medium mt-2 inline-block 
+                hover:underline font-sans">
+        Create your first post →
+      </a>
+    </div>
+  ) : (
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead>
+          <tr class="border-b border-[#e5e5e5] bg-[#faf9f7]">
+            {['Title', 'Excerpt', 'Category', 'Slug', 'Created', 'Actions'].map(col => (
+              <th class="text-left px-6 py-3 text-xs font-semibold 
+                          text-[#6b6b6b] font-sans uppercase tracking-wider">
+                {col}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#e5e5e5]">
+          {posts.map((post: any) => (
+            <tr class="hover:bg-[#faf9f7] transition-colors group">
+              
+              <td class="px-6 py-4 max-w-[280px]">
+                <p class="text-sm font-semibold text-[#242424] font-sans 
+                           leading-snug line-clamp-2">
+                  {post.title ?? '(Untitled)'}
+                </p>
+                {post.description && (
+                  <p class="text-xs text-[#b3b3b3] font-sans mt-0.5 line-clamp-1">
+                    {truncate(post.description, 60)}
+                  </p>
+                )}
+              </td>
+
+              <td class="px-6 py-4 max-w-[280px]">
+                <p class="text-xs text-[#4c4c4c] font-sans leading-relaxed overflow-hidden line-clamp-2">
+                  {truncate(
+                    post.description ? post.description : (post.content ? post.content.replace(/<[^>]+>/g, '') : ''),
+                    140
+                  ) || 'No summary provided'}
+                </p>
+              </td>
+
+              <td class="px-6 py-4">
+                {post.category ? (
+                  <span class="text-xs font-semibold text-[#1a8917] bg-green-50 
+                                rounded-full px-3 py-1 font-sans whitespace-nowrap">
+                    {post.category}
+                  </span>
+                ) : (
+                  <span class="text-xs text-[#b3b3b3] font-sans">—</span>
+                )}
+              </td>
+
+              <td class="px-6 py-4">
+                <span class="text-xs text-[#6b6b6b] font-mono bg-[#f2f2f2] 
+                              px-2 py-1 rounded truncate max-w-[140px] 
+                              block overflow-hidden">
+                  {post.slug ?? '—'}
+                </span>
+              </td>
+
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="text-xs text-[#b3b3b3] font-sans">
+                  {formatDate(post.created_at)}
+                </span>
+              </td>
+
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-2">
+                  
+                  <!-- View live -->
+                  {post.slug && (
+                    <a href={`/${post.slug}`} target="_blank"
+                       class="p-1.5 text-[#6b6b6b] hover:text-[#242424] 
+                               transition-colors rounded"
+                       title="View live post">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" 
+                           viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" 
+                              stroke-width="2" 
+                              d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                      </svg>
+                    </a>
+                  )}
+
+                  <!-- Edit -->
+                  <a href={`/admin/edit/${post.id}`}
+                     class="p-1.5 text-[#6b6b6b] hover:text-[#1a8917] 
+                             transition-colors rounded"
+                     title="Edit post">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" 
+                         viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" 
+                            stroke-width="2" 
+                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                    </svg>
+                  </a>
+
+                  <!-- Delete -->
+                  <form method="POST" action="/admin"
+                        onsubmit="return confirm('Delete this post? This cannot be undone.')">
+                    <input type="hidden" name="action" value="delete" />
+                    <input type="hidden" name="id" value={post.id} />
+                    <button type="submit"
+                            class="p-1.5 text-[#6b6b6b] hover:text-red-500 
+                                    transition-colors rounded"
+                            title="Delete post">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" 
+                           viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" 
+                              stroke-width="2" 
+                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                      </svg>
+                    </button>
+                  </form>
+
+                </div>
+              </td>
+
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</div>

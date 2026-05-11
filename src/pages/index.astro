@@ -1,0 +1,29 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import TopicBar from '../components/TopicBar.astro';
+import ArticleFeed from '../components/ArticleFeed.astro';
+import Sidebar from '../components/Sidebar.astro';
+import NewsletterSubscribe from '../components/NewsletterSubscribe.jsx';
+import { getArticles } from '../data/articles';
+
+const allArticles = await getArticles();
+---
+<BaseLayout
+  title="SolidTrader: Free Crypto Airdrops & Pro Trading Strategy"
+  description="Join 12,000+ hunters for exclusive crypto airdrops, free testnet guides, and pro trading strategies. Start farming the next big crypto rewards with SolidTrader."
+  canonicalUrl="https://www.solidtrader.biz/"
+>
+  <Hero />
+  <TopicBar />
+  <NewsletterSubscribe client:load />
+
+  <main id="main-content" class="max-w-[1192px] mx-auto px-6 py-8">
+    <div class="flex gap-8 items-start">
+      <ArticleFeed articles={allArticles} />
+      <Sidebar articles={allArticles} />
+    </div>
+  </main>
+</BaseLayout>

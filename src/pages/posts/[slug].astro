@@ -1,0 +1,7 @@
+---
+// src/pages/posts/[slug].astro
+// Redirecting to root for clean SEO slugs
+const { slug } = Astro.params;
+return Astro.redirect(`/${slug}`, 301);
+---
+

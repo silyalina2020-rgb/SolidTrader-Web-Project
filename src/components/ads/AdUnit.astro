@@ -1,0 +1,33 @@
+---
+// src/components/ads/AdUnit.astro
+import AdUnitLazy from './AdUnitLazy.jsx';
+
+interface Props {
+  slot: string;
+  format: string;
+  className?: string;
+  lazy?: boolean;
+}
+
+const { slot, format, className = "", lazy = true } = Astro.props;
+const isProd = import.meta.env.PROD;
+---
+
+{isProd && (
+  lazy ? (
+    <AdUnitLazy client:only="react" slot={slot} format={format} className={className} />
+  ) : (
+    <>
+      <ins class={`adsbygoogle ${className}`}
+           style="display:block"
+           data-ad-client="ca-pub-4546643342940027"
+           data-ad-slot={slot}
+           data-ad-format={format}
+           data-full-width-responsive="true">
+      </ins>
+      <script is:inline>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+      </script>
+    </>
+  )
+)}

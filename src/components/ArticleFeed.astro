@@ -1,0 +1,68 @@
+---
+// src/components/ArticleFeed.astro
+const { articles } = Astro.props;
+import ArticleCard from './ArticleCard.astro';
+import AdUnit from './ads/AdUnit.astro';
+---
+<div id="feed" class="flex-1 min-w-0 max-w-[728px]">
+  {articles.map((article: any, index: number) => (
+    <div class="searchable-item" data-title={article.title.toLowerCase()} data-desc={article.description.toLowerCase()}>
+      <ArticleCard article={article} />
+      {index === 1 && (
+        <div class="ad-slot-reserve border-b border-[#e5e5e5] pb-8 mb-8">
+          <p class="text-[10px] text-[#b3b3b3] mb-2 uppercase tracking-widest font-sans text-center">Sponsored</p>
+          <AdUnit slot="9639824169" format="auto" className="w-full" />
+        </div>
+      )}
+      {index === 3 && (
+        <div class="ad-slot-reserve border-b border-[#e5e5e5] pb-8 mb-8">
+          <p class="text-[10px] text-[#b3b3b3] mb-2 uppercase tracking-widest font-sans text-center">Sponsored</p>
+          <AdUnit slot="8041869716" format="auto" className="w-full" />
+        </div>
+      )}
+      {index === 5 && (
+        <div class="ad-slot-reserve border-b border-[#e5e5e5] pb-8 mb-8">
+          <p class="text-[10px] text-[#b3b3b3] mb-2 uppercase tracking-widest font-sans text-center">Sponsored</p>
+          <AdUnit slot="9735760185" format="auto" className="w-full" />
+        </div>
+      )}
+    </div>
+  ))}
+  
+  <div id="no-results-message" class="hidden text-center py-12">
+    <h3 class="text-xl font-serif text-[#242424] mb-2">No results found</h3>
+    <p class="text-[#6b6b6b] font-sans">We couldn't find any articles matching your search query.</p>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('solidtrader:search', ((e: CustomEvent) => {
+      const query = (e.detail?.query || '').toLowerCase();
+      const items = document.querySelectorAll('.searchable-item');
+      
+      let visibleCount = 0;
+      items.forEach((item) => {
+        const el = item as HTMLElement;
+        const title = el.dataset.title || '';
+        const desc = el.dataset.desc || '';
+        
+        if (title.includes(query) || desc.includes(query)) {
+          el.style.display = '';
+          visibleCount++;
+        } else {
+          el.style.display = 'none';
+        }
+      });
+
+      const noResultsMsg = document.getElementById('no-results-message');
+      if (noResultsMsg) {
+        if (visibleCount === 0 && items.length > 0) {
+          noResultsMsg.classList.remove('hidden');
+        } else {
+          noResultsMsg.classList.add('hidden');
+        }
+      }
+    }) as EventListener);
+  });
+</script>

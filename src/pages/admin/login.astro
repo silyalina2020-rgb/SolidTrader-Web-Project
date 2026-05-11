@@ -1,0 +1,123 @@
+---
+export const prerender = false;
+import { createSupabaseServer } from '../../lib/supabase';
+
+// Redirect already-authenticated users straight to the dashboard
+{
+  const checkHeaders = new Headers();
+  const supabaseCheck = createSupabaseServer(Astro.request, checkHeaders);
+  const { data: { user } } = await supabaseCheck.auth.getUser();
+  if (user) return Astro.redirect('/admin');
+}
+
+let errorMsg = '';
+const nextPath = Astro.url.searchParams.get('next') || '/admin';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const email    = (form.get('email')    as string | null)?.trim() ?? '';
+  const password = (form.get('password') as string | null) ?? '';
+
+  if (!email || !password) {
+    errorMsg = 'Email and password are required.';
+  } else {
+    const cookieHeaders = new Headers();
+    const supabase = createSupabaseServer(Astro.request, cookieHeaders);
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+
+    if (error) {
+      errorMsg = error.message === 'Invalid login credentials'
+        ? 'Incorrect email or password.'
+        : error.message;
+    } else {
+      // Build redirect response and forward the session cookies Supabase set
+      const destination = nextPath.startsWith('/admin') ? nextPath : '/admin';
+      const redirectRes = new Response(null, {
+        status: 302,
+        headers: { Location: destination },
+      });
+      cookieHeaders.forEach((value, key) => redirectRes.headers.append(key, value));
+      return redirectRes;
+    }
+  }
+}
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Login — SolidTrader</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: #f5f7fb; font-family: 'Inter', -apple-system, sans-serif; padding: 20px;
+    }
+    .panel {
+      width: 100%; max-width: 420px; background: #fff;
+      border: 1px solid #e5e7eb; border-radius: 16px;
+      box-shadow: 0 12px 35px rgba(0,0,0,.08); padding: 36px 32px;
+    }
+    .brand { color: #1a8917; font-size: 1.5rem; font-weight: 700; text-decoration: none; display: inline-block; margin-bottom: 6px; }
+    .subtitle { font-size: .7rem; font-weight: 700; color: #1a8917; letter-spacing: .15em; text-transform: uppercase; margin-bottom: 28px; }
+    h1 { font-size: 1.5rem; font-weight: 700; color: #1e293b; margin-bottom: 24px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: #334155; }
+    input {
+      padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 14px; color: #1e293b; background: #f8fafc;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus { border-color: #1a8917; outline: none; box-shadow: 0 0 0 3px rgba(26,137,23,.12); }
+    .btn {
+      width: 100%; padding: 13px; margin-top: 8px; border: 0; border-radius: 10px;
+      background: #1a8917; color: #fff; font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: background .2s;
+    }
+    .btn:hover { background: #157013; }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+    .error {
+      background: #fee2e2; color: #991b1b; border: 1px solid #fecaca;
+      border-radius: 8px; padding: 11px 14px; font-size: 13px; margin-bottom: 18px;
+    }
+    .back { display: flex; align-items: center; gap: 5px; justify-content: center; margin-top: 20px; color: #6b7280; font-size: 12px; text-decoration: none; }
+    .back:hover { color: #1e293b; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <a href="/" class="brand">SolidTrader</a>
+    <p class="subtitle">Admin Portal</p>
+    <h1>Sign in</h1>
+
+    {errorMsg && (
+      <div class="error" role="alert">{errorMsg}</div>
+    )}
+
+    <form method="POST" autocomplete="on">
+      <input type="hidden" name="next" value={nextPath} />
+
+      <div class="field">
+        <label for="email">Email address</label>
+        <input id="email" type="email" name="email" required autocomplete="email" placeholder="admin@example.com" />
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" required autocomplete="current-password" placeholder="••••••••" />
+      </div>
+
+      <button type="submit" class="btn">Sign in to Dashboard</button>
+    </form>
+
+    <a href="/" class="back">
+      <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+      </svg>
+      Return to public site
+    </a>
+  </div>
+</body>
+</html>
