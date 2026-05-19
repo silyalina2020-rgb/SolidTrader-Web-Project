@@ -26,3 +26,4 @@ public/wp-content/
 .idea/
 .vercel
 .vercel
+.env*.local

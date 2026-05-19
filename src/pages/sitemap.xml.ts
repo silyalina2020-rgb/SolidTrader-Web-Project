@@ -1,4 +1,4 @@
-export const prerender = false;
+export const prerender = true;
 
 import { getSupabaseAdmin } from '../lib/supabase';
 import { CATEGORY_SLUG_MAP } from '../data/articles';

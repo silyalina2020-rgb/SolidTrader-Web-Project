@@ -1,3 +1,5 @@
+export const prerender = false;
+
 /**
  * Supabase Database Webhook handler → Google Indexing API
  *

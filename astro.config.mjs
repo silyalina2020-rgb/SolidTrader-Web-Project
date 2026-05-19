@@ -11,7 +11,7 @@ export default defineConfig({
   // 'hybrid' — static by default; individual pages opt into SSR with
   //            `export const prerender = false`. Better for SEO on static pages
   //            (about, contact, terms) but requires changing those page files.
-  output: 'server',
+  output: 'static',
 
   adapter: vercel({
     webAnalytics: { enabled: true },
@@ -22,8 +22,8 @@ export default defineConfig({
   ],
 
   redirects: {
-    '/post/[...slug]': '/[...slug]',
-    '/posts/[...slug]': '/[...slug]',
+    '/post/[slug]': '/[slug]',
+    '/posts/[slug]': '/[slug]',
   },
 
   image: {

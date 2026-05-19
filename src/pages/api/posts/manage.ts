@@ -1,3 +1,4 @@
+export const prerender = false;
 import { getSupabaseAdmin } from '../../../lib/supabase';
 import { generateSlug } from '../../../lib/helpers';
 import { notifyGoogleIndexing } from '../../../lib/google-indexing';

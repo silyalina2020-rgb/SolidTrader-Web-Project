@@ -1,6 +1,14 @@
 ---
-// Hybrid mode: Fetch at runtime but allow Astro to cache if needed
-export const prerender = false;
+export const prerender = true;
+import { getSupabaseAdmin } from '../lib/supabase';
+
+export async function getStaticPaths() {
+  const supabase = getSupabaseAdmin();
+  const { data: posts } = await supabase
+    .from('posts')
+    .select('slug');
+  return (posts ?? []).map((post) => ({ params: { slug: post.slug } }));
+}
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import RelatedPosts from '../components/RelatedPosts.astro';

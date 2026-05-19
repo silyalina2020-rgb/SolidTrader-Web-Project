@@ -35,15 +35,22 @@ export interface Article {
   reading_time?: number;
 }
 
+// Columns needed for listing pages — excludes content, json_ld, and all SEO fields
+// which are only required on the single-article detail page (getArticleBySlug).
+// NOTE: `tags` is intentionally omitted — it is not a real DB column; the value is
+// derived from `category` below. Requesting a non-existent column causes Supabase to
+// return 400, which was the root cause of the empty-article bug after optimization.
+const LISTING_COLUMNS = 'id, title, description, image_url, category, slug, created_at, reading_time';
+
 export async function getArticles(): Promise<Article[]> {
   try {
     const { data, error } = await supabase
       .from('posts')
-      .select('*')
+      .select(LISTING_COLUMNS)
       .order('created_at', { ascending: false });
 
     if (error) {
-       console.warn('[getArticles] Supabase error, returning empty list:', error.message);
+       console.error('[getArticles] Supabase error (check column names):', error.message, error);
        return [];
     }
 
@@ -53,30 +60,16 @@ export async function getArticles(): Promise<Article[]> {
       id: post.id,
       title: post.title || 'Untitled',
       description: post.description || '',
-      content: post.content || '',
+      content: '',
       image_url: post.image_url || '',
       category: post.category || '',
       slug: post.slug || `post-${post.id}`,
       author: "SolidTrader Staff",
       authorInitial: "I",
       created_at: post.created_at || new Date().toISOString(),
-      readTime: post.reading_time || Math.max(1, Math.ceil((post.content || '').split(' ').length / 200)),
-      wordCount: (post.content || '').split(' ').length,
-      tags: Array.isArray(post.tags) ? post.tags : [post.category || 'General'],
-      seo_title: post.seo_title,
-      meta_description: post.meta_description,
-      og_title: post.og_title,
-      og_description: post.og_description,
-      og_image: post.og_image,
-      canonical_url: post.canonical_url,
-      focus_keyword: post.focus_keyword,
-      secondary_keywords: post.secondary_keywords,
-      schema_type: post.schema_type,
-      json_ld: post.json_ld,
-      robots: post.robots,
-      sitemap_priority: post.sitemap_priority,
-      sitemap_changefreq: post.sitemap_changefreq,
-      reading_time: post.reading_time,
+      readTime: post.reading_time || 1,
+      wordCount: 0,
+      tags: [post.category || 'General'],
     }));
   } catch (e: any) {
     console.error('[getArticles] Critical error fetching articles:', e?.message);

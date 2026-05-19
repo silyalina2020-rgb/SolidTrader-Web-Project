@@ -1,4 +1,5 @@
 ---
+export const prerender = false;
 import AdminLayout from '../../components/admin/AdminLayout.astro';
 import { getSupabaseAdmin } from '../../lib/supabase';
 
@@ -11,7 +12,7 @@ Astro.response.headers.set('Expires', '0');
 // Fetch all messages ordered by newest first from database
 const { data: messages, error } = await supabaseAdmin
   .from('messages')
-  .select('*')
+  .select('id, name, email, message, created_at')
   .order('created_at', { ascending: false });
 
 if (error) {

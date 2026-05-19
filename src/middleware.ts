@@ -83,10 +83,16 @@ function applySecurityHeaders(response: Response, pathname: string) {
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
 
   if (!pathname.includes('.')) {
-    // SSR pages fetch live data from Supabase on every request.
-    // "no-cache" tells both browsers and Vercel's CDN edge to always revalidate
-    // with the origin before serving, so newly published articles appear immediately.
-    response.headers.set('Cache-Control', 'no-cache');
+    if (pathname.startsWith('/admin') || pathname.startsWith('/api/')) {
+      // Admin and API routes must never be cached — they show session-specific data.
+      response.headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+    } else {
+      // Public article/category pages: Vercel's CDN serves from edge for 2 minutes,
+      // then revalidates in the background (stale-while-revalidate). This eliminates
+      // the per-visitor Supabase round-trip for repeated hits on popular pages while
+      // keeping freshness lag under ~5 minutes after a publish.
+      response.headers.set('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=300');
+    }
   } else if (/\.(woff2?|ttf|otf|eot|svg|png|jpg|jpeg|gif|webp|avif)$/.test(pathname)) {
     response.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
   }

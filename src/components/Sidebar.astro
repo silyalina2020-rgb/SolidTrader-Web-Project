@@ -2,12 +2,14 @@
 // src/components/Sidebar.astro
 import { topics } from '../data/articles';
 import AdUnit from './ads/AdUnit.astro';
+import SideBanner from './SideBanner.astro';
 
 interface Props {
   articles?: any[];
+  showAffiliateBanner?: boolean;
 }
 
-const { articles = [] } = Astro.props;
+const { articles = [], showAffiliateBanner = false } = Astro.props;
 // Get top 3 articles for Staff Picks (passed from parent component - no extra fetch)
 const staffPicks = articles.slice(0, 3);
 ---
@@ -61,6 +63,8 @@ const staffPicks = articles.slice(0, 3);
     <p class="text-[10px] text-[#b3b3b3] mb-2 uppercase tracking-widest font-sans">Sponsored</p>
     <AdUnit slot="9639824169" format="rectangle" className="w-[300px] h-[250px]" />
   </div>
+
+  {showAffiliateBanner && <SideBanner />}
 
   <h2 class="text-sm font-bold font-sans text-[#242424] mb-4 mt-8">
     Recommended topics
