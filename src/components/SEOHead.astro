@@ -60,9 +60,13 @@ const articleSchema = {
   "datePublished": publishedAt || new Date().toISOString(),
   "dateModified": updatedAt || publishedAt || new Date().toISOString(),
   "author": [{
-    "@type": "Organization",
-    "name": "SolidTrader Staff",
-    "url": siteUrl
+    "@type": "Person",
+    "name": "Malik Flow Nassir",
+    "url": `${siteUrl}/about`,
+    "sameAs": [
+      "https://x.com/solidtraderr",
+      "https://t.me/solidtraderss"
+    ]
   }],
   "publisher": {
     "@type": "Organization",
@@ -89,14 +93,11 @@ const orgSchema = {
 };
 
 // ── WebSite + SiteNavigationElement (non-article pages only) ────────────────
+// Only real categories that exist on the site
 const navCategories = [
-  { name: "Cryptocurrency News", url: `${siteUrl}/category/cryptocurrency` },
-  { name: "Forex",               url: `${siteUrl}/category/forex` },
-  { name: "Trading Strategies",  url: `${siteUrl}/category/trading-strategies` },
-  { name: "Market Analysis",     url: `${siteUrl}/category/market-analysis` },
-  { name: "Bitcoin News",        url: `${siteUrl}/category/bitcoin-news` },
-  { name: "Altcoins",            url: `${siteUrl}/category/altcoins` },
-  { name: "Hot Airdrops",        url: `${siteUrl}/category/hot-airdrops` },
+  { name: "Live Airdrops",      url: `${siteUrl}/category/live-airdrops` },
+  { name: "Testnets (Free)",    url: `${siteUrl}/category/testnets-free` },
+  { name: "Alpha / Strategies", url: `${siteUrl}/category/alpha-strategies` },
 ];
 
 // ItemList for homepage Sitelinks (only when slug is empty = homepage)
@@ -105,13 +106,9 @@ const itemListSchema = (!publishedAt && !slug) ? {
   "@type": "ItemList",
   "name": "SolidTrader Topics",
   "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "Cryptocurrency",     "url": `${siteUrl}/category/cryptocurrency`     },
-    { "@type": "ListItem", "position": 2, "name": "Forex",              "url": `${siteUrl}/category/forex`              },
-    { "@type": "ListItem", "position": 3, "name": "Trading Strategies", "url": `${siteUrl}/category/trading-strategies` },
-    { "@type": "ListItem", "position": 4, "name": "Market Analysis",    "url": `${siteUrl}/category/market-analysis`    },
-    { "@type": "ListItem", "position": 5, "name": "Bitcoin News",       "url": `${siteUrl}/category/bitcoin-news`       },
-    { "@type": "ListItem", "position": 6, "name": "Altcoins",           "url": `${siteUrl}/category/altcoins`           },
-    { "@type": "ListItem", "position": 7, "name": "Hot Airdrops",       "url": `${siteUrl}/category/hot-airdrops`       },
+    { "@type": "ListItem", "position": 1, "name": "Live Airdrops",      "url": `${siteUrl}/category/live-airdrops`      },
+    { "@type": "ListItem", "position": 2, "name": "Testnets (Free)",    "url": `${siteUrl}/category/testnets-free`      },
+    { "@type": "ListItem", "position": 3, "name": "Alpha / Strategies", "url": `${siteUrl}/category/alpha-strategies`   },
   ]
 } : null;
 
@@ -120,11 +117,6 @@ const websiteSchema = !publishedAt ? {
   "@type": "WebSite",
   "name": "SolidTrader",
   "url": siteUrl,
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": { "@type": "EntryPoint", "urlTemplate": `${siteUrl}/?q={search_term_string}` },
-    "query-input": "required name=search_term_string"
-  },
   "hasPart": navCategories.map(c => ({
     "@type": "SiteNavigationElement",
     "name": c.name,
@@ -135,7 +127,6 @@ const websiteSchema = !publishedAt ? {
 
 <title>{displayTitle}</title>
 <meta name="description" content={displayDescription} />
-<meta name="keywords" content={keywords || 'crypto, trading, finance, blockchain, bitcoin, investment'} />
 <meta name="author" content="SolidTrader Staff" />
 <link rel="canonical" href={finalCanonicalUrl} />
 <meta name="robots" content={robots} />
@@ -164,8 +155,13 @@ const websiteSchema = !publishedAt ? {
 <meta name="twitter:description" content={displayOgDescription} />
 <meta name="twitter:image" content={image} />
 
-<!-- JSON-LD: Article or page schema -->
-<script type="application/ld+json" is:inline set:html={customJsonLd ? JSON.stringify(customJsonLd) : JSON.stringify(articleSchema)} />
+<!-- JSON-LD: Article schema — only on actual article pages (publishedAt set) -->
+{customJsonLd && (
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(customJsonLd)} />
+)}
+{!customJsonLd && publishedAt && (
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(articleSchema)} />
+)}
 
 <!-- JSON-LD: Organization (every page) -->
 <script type="application/ld+json" is:inline set:html={JSON.stringify(orgSchema)} />

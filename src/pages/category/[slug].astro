@@ -21,13 +21,19 @@ if (filteredArticles.length === 0 && slug !== 'for-you') {
   // For now let's just allow it but maybe the user wants a 404
 }
 ---
-<BaseLayout 
+<BaseLayout
   title={`${activeCategory} News & Insights | SolidTrader`}
   description={`Stay updated with the latest ${activeCategory} news, expert analysis, and market trends on SolidTrader.`}
   slug={`category/${slug}`}
 >
   <TopicBar />
   <main id="main-content" class="max-w-[1192px] mx-auto px-6 py-10">
+    <header class="mb-8 max-w-[728px]">
+      <h1 class="font-serif font-bold text-3xl text-[#242424] mb-2 capitalize">{activeCategory}</h1>
+      <p class="font-sans text-[#6b6b6b] text-sm leading-relaxed">
+        Latest news, expert analysis, and market insights on {activeCategory}.
+      </p>
+    </header>
     <div class="flex gap-8 items-start">
       <ArticleFeed articles={filteredArticles} />
       <Sidebar articles={allArticles} />

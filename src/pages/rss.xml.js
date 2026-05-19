@@ -6,9 +6,9 @@ export async function GET() {
   const supabase = getSupabaseAdmin();
   const { data: posts } = await supabase
     .from('posts')
-    .select('title, slug, description, created_at, category')
+    .select('title, slug, description, created_at, category, image_url')
     .order('created_at', { ascending: false })
-    .limit(20);
+    .limit(50);
 
   const siteUrl = 'https://www.solidtrader.biz';
 
@@ -23,6 +23,7 @@ export async function GET() {
       <description><![CDATA[${p.description || ''}]]></description>
       <pubDate>${new Date(p.created_at).toUTCString()}</pubDate>
       ${p.category ? `<category><![CDATA[${p.category}]]></category>` : ''}
+      ${p.image_url ? `<enclosure url="${escapeXml(p.image_url)}" type="image/jpeg" length="0" />` : ''}
     </item>`).join('');
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

@@ -1,6 +1,7 @@
 ---
 // src/components/ArticleCard.astro
 import type { Article } from '../data/articles';
+import { toSlug } from '../data/articles';
 
 interface Props {
   article: Article;
@@ -20,7 +21,7 @@ const formattedDate = new Date(article.created_at).toLocaleDateString('en-US', {
     {article.category && (
       <>
         <span class="text-xs text-[#6b6b6b] mx-1">in</span>
-        <a href={`/tag/${article.category.toLowerCase()}`} class="text-xs text-[#6b6b6b] font-medium hover:text-[#242424]">
+        <a href={`/category/${toSlug(article.category)}`} class="text-xs text-[#6b6b6b] font-medium hover:text-[#242424]">
           {article.category}
         </a>
       </>

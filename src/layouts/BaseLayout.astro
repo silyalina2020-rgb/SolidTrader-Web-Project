@@ -17,8 +17,7 @@ interface Props {
 
 const { title, description, image, slug, article, canonicalUrl } = Astro.props;
 const siteName = 'SolidTrader';
-const siteUrl = Astro.site || 'https://www.solidtrader.biz';
-const canonicalURL = article?.canonical_url || new URL(slug ?? '', siteUrl).toString();
+const SITE = 'https://www.solidtrader.biz';
 
 // Don't double-append site name when the title already contains it
 const displayTitle = article?.seo_title
@@ -27,24 +26,40 @@ const displayDesc = article?.meta_description || description || `Read the latest
 const keywordsArray = article?.focus_keyword ? [article.focus_keyword, ...(article.secondary_keywords || [])] : [];
 const displayKeywords = keywordsArray.join(', ');
 
+// Canonical URL: explicit prop → DB field → slug-derived fallback
+const resolvedCanonical = canonicalUrl
+  || article?.canonical_url
+  || (slug ? `${SITE}/${slug}` : SITE);
+
+// ── 3-level BreadcrumbList: Home → Category (when present) → Page ────────────
+const categorySlug = article?.category
+  ? article.category.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  : null;
+
+const breadcrumbItems: Record<string, unknown>[] = [
+  { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE}/` }
+];
+if (article?.category && categorySlug && !slug?.startsWith('category/')) {
+  breadcrumbItems.push({
+    "@type": "ListItem",
+    "position": 2,
+    "name": article.category,
+    "item": `${SITE}/category/${categorySlug}`
+  });
+}
+if (slug) {
+  breadcrumbItems.push({
+    "@type": "ListItem",
+    "position": breadcrumbItems.length + 1,
+    "name": title,
+    "item": resolvedCanonical
+  });
+}
 
 const breadcrumbSchema = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Home",
-      "item": siteUrl
-    },
-    ...(slug ? [{
-      "@type": "ListItem",
-      "position": 2,
-      "name": title,
-      "item": canonicalURL.toString()
-    }] : [])
-  ]
+  "itemListElement": breadcrumbItems
 };
 ---
 <!DOCTYPE html>
@@ -69,7 +84,7 @@ const breadcrumbSchema = {
     robots={article?.robots || "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"}
     ogTitle={article?.og_title}
     ogDescription={article?.og_description}
-    canonicalUrl={canonicalUrl || article?.canonical_url}
+    canonicalUrl={resolvedCanonical}
     schemaType={article?.schema_type}
     customJsonLd={article?.json_ld}
   />
@@ -85,21 +100,17 @@ const breadcrumbSchema = {
   <link rel="manifest" href="/site.webmanifest?v=5" />
   <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
 
-  <!-- Google Analytics -->
-  <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-RVDDGQTPG7"></script>
-  <script is:inline>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-RVDDGQTPG7');
-  </script>
-
   <!-- Google AdSense -->
   <script is:inline async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4546643342940027" crossorigin="anonymous"></script>
   
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="preconnect" href="https://www2.0zz0.com" />
+  <!-- Google Fonts — non-blocking preload (Fix 13) -->
+  <!-- Set PUBLIC_GA_MEASUREMENT_ID=G-RVDDGQTPG7 in Vercel env vars for GA4Analytics -->
+  <link rel="preload" as="style"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  </noscript>
 </head>
 <body class="bg-[#faf9f7] text-[#242424] antialiased">
   <Navbar />

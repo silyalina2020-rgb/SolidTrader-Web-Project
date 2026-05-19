@@ -91,6 +91,8 @@ export async function GET(): Promise<Response> {
     if (error) {
       console.error('[sitemap] Supabase article fetch error:', error.message);
     } else {
+      // Use created_at as lastmod — add an updated_at column to posts table
+      // later and switch to: toDate(a.updated_at ?? a.created_at)
       articleEntries = (articles ?? []).map((a) =>
         urlEntry(
           `${SITE}/${a.slug}`,
