@@ -13,7 +13,8 @@ Astro.response.headers.set('Expires', '0');
 const { data: messages, error } = await supabaseAdmin
   .from('messages')
   .select('id, name, email, message, created_at')
-  .order('created_at', { ascending: false });
+  .order('created_at', { ascending: false })
+  .limit(500);
 
 if (error) {
   console.error('Fetch error:', error);

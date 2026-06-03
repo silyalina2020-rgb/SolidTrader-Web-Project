@@ -33,8 +33,9 @@ const searchQuery = Astro.url.searchParams.get('q')?.trim() ?? '';
 // Fetch all posts ordered by newest first - use Admin client for reliable fetching
 let query = supabaseAdmin
   .from('posts')
-  .select('id, title, category, slug, description, content, image_url, created_at')
-  .order('created_at', { ascending: false });
+  .select('id, title, category, slug, description, image_url, created_at')
+  .order('created_at', { ascending: false })
+  .limit(200);
 
 if (searchQuery) {
   query = query.or(
@@ -61,11 +62,7 @@ if (!isSupabaseBlocked) {
   categories = [...new Set(safePost.map(p => p.category).filter(Boolean) as string[])];
   totalCategories = categories.length;
   latestPost = safePost[0] ?? null;
-  totalWords = safePost.reduce((sum, item) => {
-    const text = (item.content || '').replace(/<[^>]+>/g, '').trim();
-    const count = text ? text.split(/\s+/).filter(Boolean).length : 0;
-    return sum + count;
-  }, 0);
+  totalWords = 0;
 }
 
 // Success messages from URL params

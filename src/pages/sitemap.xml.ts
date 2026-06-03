@@ -60,7 +60,8 @@ export async function GET(): Promise<Response> {
       .from('posts')
       .select('category, created_at')
       .in('category', Object.keys(CATEGORY_SLUG_MAP))
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .limit(20);
 
     // Build a map: category → most recent article date
     const latestPerCat = new Map<string, string>();
@@ -86,7 +87,8 @@ export async function GET(): Promise<Response> {
     const { data: articles, error } = await supabase
       .from('posts')
       .select('slug, created_at, sitemap_priority, sitemap_changefreq')
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .limit(50000);
 
     if (error) {
       console.error('[sitemap] Supabase article fetch error:', error.message);
