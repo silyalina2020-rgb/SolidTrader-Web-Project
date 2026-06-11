@@ -35,30 +35,28 @@ const {
 
 const siteUrl = 'https://www.solidtrader.biz';
 
-// Articles always live at /{slug}, never /category/slug
 const finalCanonicalUrl = canonicalUrl || (slug ? `${siteUrl}/${slug}` : siteUrl);
 
-// Enforce 60-char title cap for <title> tag; keep full title for OG
-const truncateTitle = (t: string, max = 60) =>
-  t.length <= max ? t : t.slice(0, max - 1).replace(/\s+\S*$/, '') + '…';
+// ── FIX 1: Title لا يُقطع بشكل يسبب تكراراً — نضيف | SolidTrader للتمييز
+const truncateTitle = (t: string, max = 55) =>
+  t.length <= max ? t : t.slice(0, max - 1).trimEnd() + '…';
 
-const displayTitle       = truncateTitle(title);
+const displayTitle       = `${truncateTitle(title)} | SolidTrader`;
 const displayDescription = description?.slice(0, 160) || '';
 
-const displayOgTitle       = ogTitle || title; // OG can be longer
+const displayOgTitle       = ogTitle || title;
 const displayOgDescription = ogDescription || displayDescription;
 
-// Determine og:type — only article pages have publishedAt
 const ogType = publishedAt ? 'article' : 'website';
 
-// ── Article / page schema ────────────────────────────────────────────────────
-const articleSchema = {
+// ── FIX 2: لا نستخدم new Date() أبداً في datePublished/dateModified
+const articleSchema = publishedAt ? {
   "@context": "https://schema.org",
   "@type": schemaType || "NewsArticle",
   "headline": title,
   "image": [image],
-  "datePublished": publishedAt || new Date().toISOString(),
-  "dateModified": updatedAt || publishedAt || new Date().toISOString(),
+  "datePublished": publishedAt,
+  "dateModified": updatedAt || publishedAt,
   "author": [{
     "@type": "Person",
     "name": "Malik Flow Nassir",
@@ -76,9 +74,8 @@ const articleSchema = {
   "url": finalCanonicalUrl,
   "keywords": keywords,
   "articleSection": category
-};
+} : null;
 
-// ── Organization schema (every page) ────────────────────────────────────────
 const orgSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -92,23 +89,20 @@ const orgSchema = {
   ]
 };
 
-// ── WebSite + SiteNavigationElement (non-article pages only) ────────────────
-// Only real categories that exist on the site
 const navCategories = [
   { name: "Live Airdrops",      url: `${siteUrl}/category/live-airdrops` },
   { name: "Testnets (Free)",    url: `${siteUrl}/category/testnets-free` },
   { name: "Alpha / Strategies", url: `${siteUrl}/category/alpha-strategies` },
 ];
 
-// ItemList for homepage Sitelinks (only when slug is empty = homepage)
 const itemListSchema = (!publishedAt && !slug) ? {
   "@context": "https://schema.org",
   "@type": "ItemList",
   "name": "SolidTrader Topics",
   "itemListElement": [
-    { "@type": "ListItem", "position": 1, "name": "Live Airdrops",      "url": `${siteUrl}/category/live-airdrops`      },
-    { "@type": "ListItem", "position": 2, "name": "Testnets (Free)",    "url": `${siteUrl}/category/testnets-free`      },
-    { "@type": "ListItem", "position": 3, "name": "Alpha / Strategies", "url": `${siteUrl}/category/alpha-strategies`   },
+    { "@type": "ListItem", "position": 1, "name": "Live Airdrops",      "url": `${siteUrl}/category/live-airdrops`    },
+    { "@type": "ListItem", "position": 2, "name": "Testnets (Free)",    "url": `${siteUrl}/category/testnets-free`    },
+    { "@type": "ListItem", "position": 3, "name": "Alpha / Strategies", "url": `${siteUrl}/category/alpha-strategies` },
   ]
 } : null;
 
@@ -155,23 +149,23 @@ const websiteSchema = !publishedAt ? {
 <meta name="twitter:description" content={displayOgDescription} />
 <meta name="twitter:image" content={image} />
 
-<!-- JSON-LD: Article schema — only on actual article pages (publishedAt set) -->
+<!-- JSON-LD: Article (فقط على صفحات المقالات) -->
 {customJsonLd && (
   <script type="application/ld+json" is:inline set:html={JSON.stringify(customJsonLd)} />
 )}
-{!customJsonLd && publishedAt && (
+{!customJsonLd && articleSchema && (
   <script type="application/ld+json" is:inline set:html={JSON.stringify(articleSchema)} />
 )}
 
-<!-- JSON-LD: Organization (every page) -->
+<!-- JSON-LD: Organization (كل الصفحات) -->
 <script type="application/ld+json" is:inline set:html={JSON.stringify(orgSchema)} />
 
-<!-- JSON-LD: WebSite + SiteNavigationElement (non-article pages) -->
+<!-- JSON-LD: WebSite + Navigation (صفحات غير المقالات فقط) -->
 {websiteSchema && (
   <script type="application/ld+json" is:inline set:html={JSON.stringify(websiteSchema)} />
 )}
 
-<!-- JSON-LD: ItemList for homepage Sitelinks -->
+<!-- JSON-LD: ItemList للصفحة الرئيسية فقط -->
 {itemListSchema && (
   <script type="application/ld+json" is:inline set:html={JSON.stringify(itemListSchema)} />
 )}
