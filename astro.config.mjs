@@ -1,12 +1,15 @@
 ﻿import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
-import vercel from '@astrojs/vercel/static';
+import vercel from '@astrojs/vercel';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://www.solidtrader.biz',
   output: 'static',
-  adapter: vercel(),
+  adapter: vercel({
+    webAnalytics: { enabled: true },
+    isr: false,
+  }),
   integrations: [react()],
   redirects: {
     '/post/[slug]': '/[slug]',
