@@ -1,13 +1,66 @@
 ---
 export const prerender = true;
 import { getSupabaseAdmin } from '../lib/supabase';
+import type { Article } from '../data/articles';
 
 export async function getStaticPaths() {
   const supabase = getSupabaseAdmin();
+
+  // استدعاء واحد فقط — يجلب كل البيانات الضرورية دفعة واحدة
   const { data: posts } = await supabase
     .from('posts')
-    .select('slug');
-  return (posts ?? []).map((post) => ({ params: { slug: post.slug } }));
+    .select('id, title, description, content, image_url, category, slug, created_at, reading_time, tags, seo_title, meta_description, og_title, og_description, og_image, canonical_url, focus_keyword, schema_type, robots, sitemap_priority, sitemap_changefreq')
+    .order('created_at', { ascending: false });
+
+  const allPosts = posts ?? [];
+
+  return allPosts.map((post) => ({
+    params: { slug: post.slug },
+    props: {
+      article: {
+        id: post.id,
+        title: post.title || 'Untitled',
+        description: post.description || '',
+        content: post.content || '',
+        image_url: post.image_url || '',
+        category: post.category || '',
+        slug: post.slug,
+        author: "SolidTrader Staff",
+        authorInitial: "I",
+        created_at: post.created_at || new Date().toISOString(),
+        readTime: post.reading_time || Math.max(1, Math.ceil((post.content || '').split(' ').length / 200)),
+        wordCount: (post.content || '').split(' ').length,
+        tags: Array.isArray(post.tags) ? post.tags : [post.category || 'General'],
+        seo_title: post.seo_title,
+        meta_description: post.meta_description,
+        og_title: post.og_title,
+        og_description: post.og_description,
+        og_image: post.og_image,
+        canonical_url: post.canonical_url,
+        focus_keyword: post.focus_keyword,
+        schema_type: post.schema_type,
+        robots: post.robots,
+        sitemap_priority: post.sitemap_priority,
+        sitemap_changefreq: post.sitemap_changefreq,
+      } as Article,
+      // نمرر قائمة مبسطة للـ RelatedPosts (بدون content لتوفير الذاكرة)
+      allArticles: allPosts.map(p => ({
+        id: p.id,
+        title: p.title || 'Untitled',
+        description: p.description || '',
+        content: '',
+        image_url: p.image_url || '',
+        category: p.category || '',
+        slug: p.slug,
+        author: "SolidTrader Staff",
+        authorInitial: "I",
+        created_at: p.created_at || new Date().toISOString(),
+        readTime: p.reading_time || 1,
+        wordCount: 0,
+        tags: Array.isArray(p.tags) ? p.tags : [p.category || 'General'],
+      } as Article)),
+    },
+  }));
 }
 
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -16,18 +69,14 @@ import ClapButton from '../components/ClapButton.jsx';
 import AuthorFollow from '../components/AuthorFollow.jsx';
 import ReadingProgress from '../components/ReadingProgress.jsx';
 import AdUnit from '../components/ads/AdUnit.astro';
-import { getArticleBySlug, getArticles, toSlug } from '../data/articles';
+import { toSlug } from '../data/articles';
 
-const { slug } = Astro.params;
-
-
-const article = slug ? await getArticleBySlug(slug) : null;
+// البيانات تأتي من props — لا استدعاء Supabase هنا
+const { article, allArticles } = Astro.props;
 
 if (!article) {
   return Astro.redirect('/404');
 }
-
-const articles = await getArticles();
 
 const formattedDate = new Date(article.created_at).toLocaleDateString('en-US', {
   year: 'numeric', month: 'long', day: 'numeric'
@@ -38,7 +87,6 @@ const rawContent = article.content || '<p>Content preview for the UI version.</p
 // Add lazy loading + decoding to every in-content image (non-LCP)
 const safeContent = rawContent
   .replace(/<img\s/gi, '<img loading="lazy" decoding="async" ')
-  // Suppress any stray h1 in body content → restyle as h2 for heading hierarchy
   .replace(/<h1(\s[^>]*)?>/gi, '<h2$1 data-was-h1="true">')
   .replace(/<\/h1>/gi, '</h2>');
 
@@ -52,7 +100,6 @@ const bannerHtml = `<div class="affiliate-banner" style="margin: 30px 0; text-al
 const _parts = safeContent.split('</p>');
 let processedContent: string;
 if (_parts.length < 3) {
-  // Fewer than 2 paragraphs — append banner at the end
   processedContent = safeContent + bannerHtml;
 } else {
   const _afterLast = _parts.pop()!;
@@ -60,7 +107,6 @@ if (_parts.length < 3) {
   processedContent = _parts.join('</p>') + '</p>' + bannerHtml + _lastPara + '</p>' + _afterLast;
 }
 
-// Meta description fallback: article description → first 160 chars of stripped content
 const metaDescription = article.description
   || article.meta_description
   || rawContent.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
@@ -140,7 +186,6 @@ const metaDescription = article.description
 
       {article.image_url && (
         <figure class="mb-10 -mx-4 sm:mx-0" itemprop="image" itemscope itemtype="https://schema.org/ImageObject">
-          {/* Explicit width/height prevents CLS; fetchpriority=high optimises LCP */}
           <img
             src={article.image_url}
             alt={article.title || 'Article featured image'}
@@ -171,7 +216,7 @@ const metaDescription = article.description
         <div class="mb-10">
           <ClapButton client:load initialCount={124} />
         </div>
-        <RelatedPosts currentArticle={article} allArticles={articles} />
+        <RelatedPosts currentArticle={article} allArticles={allArticles} />
       </footer>
 
     </article>
