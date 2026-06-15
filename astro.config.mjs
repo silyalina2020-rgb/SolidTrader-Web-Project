@@ -1,42 +1,27 @@
-import { defineConfig } from 'astro/config';
+﻿import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
+import vercel from '@astrojs/vercel/static';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://www.solidtrader.biz',
-
   output: 'static',
-
-  integrations: [
-    react(),
-  ],
-
+  adapter: vercel(),
+  integrations: [react()],
   redirects: {
     '/post/[slug]': '/[slug]',
     '/posts/[slug]': '/[slug]',
   },
-
   image: {
     remotePatterns: [{ protocol: 'https' }],
     formats: ['avif', 'webp', 'png', 'jpg'],
     cacheDir: './.cache/images',
   },
-
-  security: {
-    checkOrigin: false,
-  },
-
+  security: { checkOrigin: false },
   vite: {
-    build: {
-      minify: 'terser',
-    },
+    build: { minify: 'terser' },
     plugins: [tailwindcss()],
   },
-
-  build: {
-    assets: '_astro',
-    format: 'file',
-  },
-
+  build: { assets: '_astro', format: 'file' },
   trailingSlash: 'never',
 });
