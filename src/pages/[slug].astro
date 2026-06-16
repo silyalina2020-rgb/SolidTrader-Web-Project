@@ -9,77 +9,81 @@ import { toSlug } from '../data/articles';
 import { getSupabaseAdmin } from '../lib/supabase';
 import type { Article } from '../data/articles';
 
-export const prerender = true;
+export const prerender = false;
 
-export async function getStaticPaths() {
-  const supabase = getSupabaseAdmin();
+// ISR — يُخزَّن في cache لمدة 24 ساعة
+export const revalidate = 60 * 60 * 24;
 
-  const { data: posts } = await supabase
-    .from('posts')
-    .select('id, title, description, content, image_url, category, slug, created_at, reading_time, tags, seo_title, meta_description, og_title, og_description, og_image, canonical_url, focus_keyword, schema_type, robots, sitemap_priority, sitemap_changefreq')
-    .order('created_at', { ascending: false });
+const { slug } = Astro.params;
 
-  const allPosts = posts ?? [];
+const supabase = getSupabaseAdmin();
 
-  return allPosts.map((post) => ({
-    params: { slug: post.slug },
-    props: {
-      article: {
-        id: post.id,
-        title: post.title || 'Untitled',
-        description: post.description || '',
-        content: post.content || '',
-        image_url: post.image_url || '',
-        category: post.category || '',
-        slug: post.slug,
-        author: "SolidTrader Staff",
-        authorInitial: "I",
-        created_at: post.created_at || new Date().toISOString(),
-        readTime: post.reading_time || Math.max(1, Math.ceil((post.content || '').split(' ').length / 200)),
-        wordCount: (post.content || '').split(' ').length,
-        tags: Array.isArray(post.tags) ? post.tags : [post.category || 'General'],
-        seo_title: post.seo_title,
-        meta_description: post.meta_description,
-        og_title: post.og_title,
-        og_description: post.og_description,
-        og_image: post.og_image,
-        canonical_url: post.canonical_url,
-        focus_keyword: post.focus_keyword,
-        schema_type: post.schema_type,
-        robots: post.robots,
-        sitemap_priority: post.sitemap_priority,
-        sitemap_changefreq: post.sitemap_changefreq,
-      } as Article,
-      allArticles: allPosts.map(p => ({
-        id: p.id,
-        title: p.title || 'Untitled',
-        description: p.description || '',
-        content: '',
-        image_url: p.image_url || '',
-        category: p.category || '',
-        slug: p.slug,
-        author: "SolidTrader Staff",
-        authorInitial: "I",
-        created_at: p.created_at || new Date().toISOString(),
-        readTime: p.reading_time || 1,
-        wordCount: 0,
-        tags: Array.isArray(p.tags) ? p.tags : [p.category || 'General'],
-      } as Article)),
-    },
-  }));
-}
+const { data: post } = await supabase
+  .from('posts')
+  .select('*')
+  .eq('slug', slug)
+  .single();
 
-const { article, allArticles } = Astro.props;
-
-if (!article) {
+if (!post) {
   return Astro.redirect('/404');
 }
+
+const article: Article = {
+  id: post.id,
+  title: post.title || 'Untitled',
+  description: post.description || '',
+  content: post.content || '',
+  image_url: post.image_url || '',
+  category: post.category || '',
+  slug: post.slug,
+  author: "SolidTrader Staff",
+  authorInitial: "I",
+  created_at: post.created_at || new Date().toISOString(),
+  readTime: post.reading_time || Math.max(1, Math.ceil((post.content || '').split(' ').length / 200)),
+  wordCount: (post.content || '').split(' ').length,
+  tags: Array.isArray(post.tags) ? post.tags : [post.category || 'General'],
+  seo_title: post.seo_title,
+  meta_description: post.meta_description,
+  og_title: post.og_title,
+  og_description: post.og_description,
+  og_image: post.og_image,
+  canonical_url: post.canonical_url,
+  focus_keyword: post.focus_keyword,
+  schema_type: post.schema_type,
+  robots: post.robots,
+  sitemap_priority: post.sitemap_priority,
+  sitemap_changefreq: post.sitemap_changefreq,
+};
+
+// جلب مقالات الـ Related بنفس الـ category فقط (لتوفير egress)
+const { data: relatedPosts } = await supabase
+  .from('posts')
+  .select('id, title, description, image_url, category, slug, created_at, reading_time')
+  .eq('category', post.category)
+  .neq('slug', slug)
+  .limit(3);
+
+const allArticles: Article[] = (relatedPosts ?? []).map(p => ({
+  id: p.id,
+  title: p.title || 'Untitled',
+  description: p.description || '',
+  content: '',
+  image_url: p.image_url || '',
+  category: p.category || '',
+  slug: p.slug,
+  author: "SolidTrader Staff",
+  authorInitial: "I",
+  created_at: p.created_at || new Date().toISOString(),
+  readTime: p.reading_time || 1,
+  wordCount: 0,
+  tags: [p.category || 'General'],
+}));
 
 const formattedDate = new Date(article.created_at).toLocaleDateString('en-US', {
   year: 'numeric', month: 'long', day: 'numeric'
 });
 
-const rawContent = article.content || '<p>Content preview for the UI version.</p>';
+const rawContent = article.content || '';
 
 const safeContent = rawContent
   .replace(/<img\s/gi, '<img loading="lazy" decoding="async" ')
@@ -105,6 +109,9 @@ if (_parts.length < 3) {
 const metaDescription = article.description
   || article.meta_description
   || rawContent.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+
+// إضافة Cache-Control header
+Astro.response.headers.set('Cache-Control', 's-maxage=86400, stale-while-revalidate=3600');
 ---
 <BaseLayout
   title={article.title}
