@@ -1,12 +1,19 @@
 ---
-export const prerender = true;
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RelatedPosts from '../components/RelatedPosts.astro';
+import ClapButton from '../components/ClapButton.jsx';
+import AuthorFollow from '../components/AuthorFollow.jsx';
+import ReadingProgress from '../components/ReadingProgress.jsx';
+import AdUnit from '../components/ads/AdUnit.astro';
+import { toSlug } from '../data/articles';
 import { getSupabaseAdmin } from '../lib/supabase';
 import type { Article } from '../data/articles';
+
+export const prerender = true;
 
 export async function getStaticPaths() {
   const supabase = getSupabaseAdmin();
 
-  // استدعاء واحد فقط — يجلب كل البيانات الضرورية دفعة واحدة
   const { data: posts } = await supabase
     .from('posts')
     .select('id, title, description, content, image_url, category, slug, created_at, reading_time, tags, seo_title, meta_description, og_title, og_description, og_image, canonical_url, focus_keyword, schema_type, robots, sitemap_priority, sitemap_changefreq')
@@ -43,7 +50,6 @@ export async function getStaticPaths() {
         sitemap_priority: post.sitemap_priority,
         sitemap_changefreq: post.sitemap_changefreq,
       } as Article,
-      // نمرر قائمة مبسطة للـ RelatedPosts (بدون content لتوفير الذاكرة)
       allArticles: allPosts.map(p => ({
         id: p.id,
         title: p.title || 'Untitled',
@@ -63,15 +69,6 @@ export async function getStaticPaths() {
   }));
 }
 
-import BaseLayout from '../layouts/BaseLayout.astro';
-import RelatedPosts from '../components/RelatedPosts.astro';
-import ClapButton from '../components/ClapButton.jsx';
-import AuthorFollow from '../components/AuthorFollow.jsx';
-import ReadingProgress from '../components/ReadingProgress.jsx';
-import AdUnit from '../components/ads/AdUnit.astro';
-import { toSlug } from '../data/articles';
-
-// البيانات تأتي من props — لا استدعاء Supabase هنا
 const { article, allArticles } = Astro.props;
 
 if (!article) {
@@ -84,13 +81,11 @@ const formattedDate = new Date(article.created_at).toLocaleDateString('en-US', {
 
 const rawContent = article.content || '<p>Content preview for the UI version.</p>';
 
-// Add lazy loading + decoding to every in-content image (non-LCP)
 const safeContent = rawContent
   .replace(/<img\s/gi, '<img loading="lazy" decoding="async" ')
   .replace(/<h1(\s[^>]*)?>/gi, '<h2$1 data-was-h1="true">')
   .replace(/<\/h1>/gi, '</h2>');
 
-// Affiliate banner injection — inserted before the last paragraph
 const bannerHtml = `<div class="affiliate-banner" style="margin: 30px 0; text-align: center;">
   <a href="https://www.kqzyfj.com/click-101748165-15877224" target="_top">
     <img src="https://www.lduhtrp.net/image-101748165-15877224" width="728" height="90" alt="Special Offer" border="0" style="max-width: 100%; height: auto; border-radius: 8px;"/>
