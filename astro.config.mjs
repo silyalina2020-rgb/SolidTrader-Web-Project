@@ -8,7 +8,6 @@ export default defineConfig({
   output: 'static',
   adapter: vercel({
     webAnalytics: { enabled: true },
-    isr: false,
   }),
   integrations: [react()],
   redirects: {
@@ -24,6 +23,9 @@ export default defineConfig({
   vite: {
     build: { minify: 'terser' },
     plugins: [tailwindcss()],
+    ssr: {
+      noExternal: ['@supabase/supabase-js'],
+    },
   },
   build: { assets: '_astro', format: 'file' },
   trailingSlash: 'never',
